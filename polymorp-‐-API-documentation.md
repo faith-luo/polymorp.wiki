@@ -2,15 +2,15 @@ This is the the polymorp API documentation.
 
 Contents:
 
-# [UnitLib](UnitLib)
+**[UnitLib](UnitLib)**
 
-## Overview
+Overview
 * Design Pillars
 * Performance
 
-## Getting Started
+**Getting Started**
 
-## API
+API
 * Unit.h
 * UnitMath.h
 * Vector.h
@@ -19,10 +19,7 @@ Contents:
 * Print.h
 
 
-# Game
-
-## GLGame
-
-## AsciiGame
-
-## Keypress.h
+**Game**
+* GLGame
+* AsciiGame
+* Keypress.h
