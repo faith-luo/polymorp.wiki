@@ -2,15 +2,20 @@
 
 ## Overview
 
+UnitLib is a zero-overhead **compile-time** metadata system
+
 ### Structure
 
 ![](https://i.imgur.com/uYDf1yo.png)
 
 UnitLib is comprised of the following:
-- `TypeUtils.h` - Shared type utils
-- `Unit.h`, and helpers `UnitIdentifier.h`, `UnitLeaf.h`, `StringLiteral.h`, and `Ratio.h`, `_Consts.h`
-- `Vector.h` (useable without `Unit.h` or `Matrix.h`)
-- `Matrix.h` (which includes `Vector.h` and is useable without `Unit.h`)
+* `TypeUtils.h` - Shared type utils
+* `Unit.h`, and helpers `UnitIdentifier.h`, `UnitLeaf.h`, `StringLiteral.h`, and `Ratio.h`, `_Consts.h`
+* `Vector.h` (useable without `Unit.h` or `Matrix.h`)
+* `Matrix.h` (which includes `Vector.h` and is useable without `Unit.h`)
+
+Importantly:
+* `Unit` can be used without `Vector` and `Matrix`, and 
 
 There is also a utility file `Print.h` which overrides `operator>>` for all builtin UnitLib types, and which includes the whole library. This is because we make prescriptive decisions on how to format the iostream data that other projects might not want to follow. Therefore, we assume that any project including `Print.h` is still in a debug/development state and has not yet reached production, and separability is not as much of a concern. Users are encouraged to override and implement their own print functions.
 
