@@ -2,7 +2,16 @@
 
 ## Overview
 
-UnitLib is a zero-overhead **compile-time** metadata system
+UnitLib is a **zero-overhead**, **compile-time metadata** system, for **arbitrary types** in **arbitrary rectangular shapes**.
+* **Zero-overhead**:
+* **Compile-time metadata**:
+* **Arbitrary types**: Support all built-in types, and allow specification of user-defined types
+* **Arbitrary rectangular shapes**: Support vectors and matrices in any dimension
+
+It features:
+* Header-only so no compilation needed
+* No differentiation between user-defined types and builtin types
+
 
 ### Structure
 
@@ -18,6 +27,7 @@ Importantly:
 * `Unit.h` can be used without `Vector.h` and `Matrix.h`
 * `Vector.h` can be used without `Unit.h` and `Matrix.h`
 * `Matrix.h` can be used without `Unit.h` (but includes `Vector.h`, since matrix semantics are a little meaningless without vectors)
+Simply delete the unneeded headers and the project will compile sensibly.
 
 There is also a utility file `Print.h` which overrides `operator>>` for all builtin UnitLib types, and which includes the whole library. This is because we make prescriptive decisions on how to format the iostream data that other projects might not want to follow. Therefore, we assume that any project including `Print.h` is still in a debug/development state and has not yet reached production, and separability is not as much of a concern. Users are encouraged to override and implement their own print functions.
 
