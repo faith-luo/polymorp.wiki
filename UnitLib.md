@@ -13,6 +13,9 @@ UnitLib is a **zero-overhead**, **compile-time metadata** system, for **arbitrar
 It features:
 * Header-only so no compilation needed
 * No differentiation between user-defined types and builtin types
+* Use underlying semantics for all operations
+* Natural integration between empty units and plain types
+
 
 
 ### Structure
