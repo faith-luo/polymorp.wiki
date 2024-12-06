@@ -2,7 +2,7 @@ This is the the polymorp API documentation.
 
 Contents:
 
-**[UnitLib](wiki/UnitLib)**
+**[UnitLib](UnitLib)**
 
 Overview
 * Design Pillars
