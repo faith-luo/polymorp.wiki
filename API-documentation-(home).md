@@ -5,12 +5,15 @@ Contents:
 **[UnitLib](UnitLib)**
 
 Overview
+* Structure
 * Design Pillars
 * Performance
 
-**[Getting Started](Getting-Started)**
+[Getting Started](Getting-Started)
+* 
 
-API
+
+[UnitLib API](UnitLib-API)
 * Unit.h
 * UnitMath.h
 * Vector.h
