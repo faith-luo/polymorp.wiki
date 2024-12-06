@@ -15,6 +15,13 @@ It features:
 * No differentiation between user-defined types and builtin types
 * Use underlying semantics for all operations
 * Natural integration between empty units and plain types
+* No forced specialization of types
+  * Don't superimpose division on types where it's not well-defined
+* Type annotation of math operations on scalars and vectors/matrices
+  * `sqrt(Meter) -> Meter^1/2`
+  * `NormSquared(Vector2<Meter>) -> Meter^2`
+  * `Det(Matrix<N, N, Meter>) -> Meter^N`
+  * `Inv(Matrix<N, N, Meter>) -> Matrix<N, N, Meter^-1>`
 
 
 
