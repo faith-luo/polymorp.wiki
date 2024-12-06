@@ -2,13 +2,14 @@
 
 ## Overview
 
-UnitLib is a **zero-overhead**, **compile-time metadata** system, for **arbitrary types** in **arbitrary rectangular shapes**.
+UnitLib is a **zero-overhead**, **compile-time metadata** system, for **arbitrary types** in **arbitrary rectangular shapes** with **arbitrary integral ratios**.
 * **Zero-overhead**: No overhead in space or time.
   * **Space**: Easily testable with `sizeof(TypeAtomic<double, "meter">) == sizeof(double)`
   * **Time**: `Meter{1} + Meter{1}` should take the same amount of time as `double{1} + double{1}`. This is accomplished with generous use of `constexpr` and inlining.
 * **Compile-time metadata**:
 * **Arbitrary types**: Support all built-in types, and allow specification of user-defined types
 * **Arbitrary rectangular shapes**: Support vectors and matrices in any dimension
+* **Arbitrary integral ratios**: Understand Kilometers vs Meters and similar notions
 
 It features:
 * Header-only so no compilation needed
@@ -45,10 +46,20 @@ There is also a utility file `Print.h` which overrides `operator>>` for all buil
 
 ### Design pillars
 
+* No differentiation between user-defined types and builtin types
+* Use underlying semantics for all operations
+* Natural integration between empty units and plain types
+* No forced specialization of types
+
+See also the [Code Style guidelines](code-style-guidelines), where some implementation details are explored more in-depth.
+
+
 ### Performance
 
 
 ## Getting Started
+
+
 
 
 ## UnitLib API
