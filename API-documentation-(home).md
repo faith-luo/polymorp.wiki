@@ -8,7 +8,7 @@ Overview
 * Design Pillars
 * Performance
 
-**[Getting Started](Getting Started)**
+**[Getting Started](Getting-Started)**
 
 API
 * Unit.h
