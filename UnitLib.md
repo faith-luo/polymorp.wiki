@@ -3,7 +3,9 @@
 ## Overview
 
 UnitLib is a **zero-overhead**, **compile-time metadata** system, for **arbitrary types** in **arbitrary rectangular shapes**.
-* **Zero-overhead**:
+* **Zero-overhead**: No overhead in space or time.
+  * **Space**: Easily testable with `sizeof(TypeAtomic<double, "meter">) == sizeof(double)`
+  * **Time**: `Meter{1} + Meter{1}` should take the same amount of time as `double{1} + double{1}`. This is accomplished with generous use of `constexpr` and inlining.
 * **Compile-time metadata**:
 * **Arbitrary types**: Support all built-in types, and allow specification of user-defined types
 * **Arbitrary rectangular shapes**: Support vectors and matrices in any dimension
