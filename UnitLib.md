@@ -56,6 +56,10 @@ See also the [Code Style guidelines](code-style-guidelines), where some implemen
 
 ### Performance
 
+Benchmarking against [glm](https://github.com/g-truc/glm), the industry-standard for matrix operations, we find that we are competitive and even slightly faster in some cases for matrix multiplication, matrix inverse, and matrix determinant.
+
+![](https://i.imgur.com/Y5rbg1C.png)
+
 
 ## Getting Started
 
