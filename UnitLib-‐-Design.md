@@ -9,7 +9,7 @@ The core design pillars are:
 * No differentiation between user-defined types and builtin types
 * Use underlying semantics for all operations
 * Natural integration between units and plain types (i.e. dimensionless constants)
-* No forced specialization of types
+* Do not over-specialize types
 * Backwards compatibility: it should be easy to remove UnitLib from a project
 
 Some secondary design goals and concerns:
