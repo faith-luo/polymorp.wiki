@@ -24,7 +24,7 @@ We will explore all of these points in-depth.
 ## Zero-overhead
 ## Compile-time metadata
 ## Arbitrary types
-## Arbitrary rectangular shapes: Support vectors and matrices in any dimension
-## Arbitrary integral ratios: Understand Kilometers vs Meters and similar notions
+## Arbitrary rectangular shapes
+## Arbitrary integral ratios
 
 ## Type annotation of math operations on scalars and vectors/matrices
