@@ -169,4 +169,3 @@ auto m3 = m1 * m2;   // Matrix<4, 4, float>;
 auto m4 = m2 * Vector4<double>{}; // Vector<4, double>;
 ```
 
-## UnitLib API
