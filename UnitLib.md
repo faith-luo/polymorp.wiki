@@ -63,7 +63,70 @@ Benchmarking against [glm](https://github.com/g-truc/glm), the industry-standard
 
 ## Getting Started
 
+To get started, simply include the UnitLib headers into your project.
 
+The entrypoints into the library consist of three headers, like so:
+* `UnitLib/Unit.h`
+* `UnitLib/Vector.h`
+* 'UnitLib/Matrix.h`
+
+### Units
+
+Units are defined like so:
+```
+// using string literal
+using Meter = TypeAtomic<double, "meter">;
+// using constexpr char literal
+constexpr char OBJECTSPACE[] = "objectspace";
+using Worldspace = TypeAtomic<double, OBJECTSPACE>;
+```
+`TypeAtomic` a helper that defines a unit with the given symbol and type with an exponent and ratio of one, i.e. the atomic form of the unit. By contrast, Kilometers use the same dimensional unit as Meters but with a different ratio, and Meter^2 is the atomic Meter raised to the second exponent.
+
+You can define exponents and ratios like so:
+```
+// integral exponents
+using Meter_2 = UnitExpI<Meter, 2>;
+// also works
+using Meter_2 = UnitExp<Meter, std::ratio<2>>;
+using Meter_2 = UnitExp<Meter, std::ratio<2, 1>>;
+
+// fractional exponents
+using Meter_1_2 = UnitExp<Meter, std::ratio<1, 2>>;
+
+// ratios
+using Kilometer = UnitMultRatio<Meter, std::ratio<1000>>;
+```
+Or, you can also use the `MultiplyType` and `DivideType` helpers (which just use `decltype` under the hood) to define them with arithmetic:
+```
+using Meter_2 = MultiplyType<Meter, Meter>;
+using Worldspace_per_Objectspace = DivideType<Worldspace, Objectspace>;
+```
+
+### Vectors
+
+Vectors are defined as `Vector<N, Type>`. For 2, 3, or 4 dimensional vectors, the proxies `Vector2`, `Vector3`, and `Vector4` can also be used.
+
+Any builtin or user-defined type can be used.
+```
+using Vec2f = Vector<2, float>;
+// also works
+using Vec2f = Vector2<float>;
+
+class AdditiveString;
+using WordVec = Vector<10, AdditiveString>;
+```
+A variety of accessors are available:
+```
+Vector2<float> myVec{1.0, 1.0};
+// operator[] - fastest
+myVec[0] = 10;
+// Get(size_t index) - safe access with out-of-range check
+std::cout << myVec.Get(3);        // throws an error
+// .x(), y(), .z(), .w() - named proxies
+myVec.y() = 20;
+```
+
+### Matrix.h
 
 
 ## UnitLib API
