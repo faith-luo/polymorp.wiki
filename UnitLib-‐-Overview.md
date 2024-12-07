@@ -50,8 +50,9 @@ There is also a utility file `Print.h` which overrides `operator>>` for all buil
 * Use underlying semantics for all operations
 * Natural integration between units and plain types (i.e. dimensionless constants)
 * No forced specialization of types
+* Backwards compatibility: it should be easy to _remove_ UnitLib from a project
 
-See also the [Code Style guidelines](code-style-guidelines), where some implementation details are explored more in-depth.
+See also the [UnitLib - Design](UnitLib---Design) page, where these principles are the reasons behind them are explored more in-depth, along with some implementation and code style details.
 
 
 ### Performance
