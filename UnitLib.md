@@ -48,7 +48,7 @@ There is also a utility file `Print.h` which overrides `operator>>` for all buil
 
 * No differentiation between user-defined types and builtin types
 * Use underlying semantics for all operations
-* Natural integration between empty units and plain types
+* Natural integration between units and plain types (i.e. dimensionless constants)
 * No forced specialization of types
 
 See also the [Code Style guidelines](code-style-guidelines), where some implementation details are explored more in-depth.
