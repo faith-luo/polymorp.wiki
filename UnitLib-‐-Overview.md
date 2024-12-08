@@ -1,6 +1,4 @@
-# UnitLib
-
-## Overview
+# Overview
 
 UnitLib is a **zero-overhead**, **compile-time metadata** system, for **arbitrary types** in **arbitrary rectangular shapes** with **arbitrary integral ratios**.
 * **Zero-overhead**: No overhead in space or time.
@@ -25,7 +23,7 @@ It features:
   * `Det(Matrix<N, N, Meter>) -> Meter^N`
   * `Inv(Matrix<N, N, Meter>) -> Matrix<N, N, Meter^-1>`
 
-### Existing work
+## Existing work
 
 `UnitLib` combines unit annotation and vector/matrix operations into a unified system. (This is important so that, for instance, `NormSquared(Vector<Meter>)` can be interpreted as `Meter^2`.
 
@@ -83,7 +81,7 @@ You should NOT use UnitLib if:
 * Performance is absolutely essential, and microsecond optimizations count
 * You don't need to modify library internals (and are OK with indecipherable macros)
 
-### Structure
+## Structure
 
 ![](https://i.imgur.com/uYDf1yo.png)
 
@@ -112,14 +110,14 @@ There is also a utility file `Print.h` which overrides `operator>>` for all buil
 See also the [UnitLib - Design](UnitLib---Design) page, where these principles are the reasons behind them are explored more in-depth, along with some implementation and code style details.
 
 
-### Performance
+## Performance
 
 Benchmarking against [glm](https://github.com/g-truc/glm), the industry-standard for matrix operations, we find that we are competitive and even slightly faster in some cases for matrix multiplication, matrix inverse, and matrix determinant.
 
 ![](https://i.imgur.com/Y5rbg1C.png)
 
 
-## Getting Started
+# Getting Started
 
 To get started, simply include the UnitLib headers into your project.
 
@@ -128,7 +126,7 @@ The entrypoints into the library consist of three headers, like so:
 * `UnitLib/Vector.h`
 * 'UnitLib/Matrix.h`
 
-### Units
+## Units
 
 Units are defined like so:
 ```
@@ -160,7 +158,7 @@ using Meter_2 = MultiplyType<Meter, Meter>;
 using Worldspace_per_Objectspace = DivideType<Worldspace, Objectspace>;
 ```
 
-### Vectors
+## Vectors
 
 Vectors are defined as `Vector<N, Type>`. For 2, 3, or 4 dimensional vectors, the proxies `Vector2`, `Vector3`, and `Vector4` can also be used.
 
@@ -185,7 +183,7 @@ std::cout << myVec.Get(3);        // throws an error
 myVec.y() = 20;
 ```
 
-### Matrix.h
+## Matrix.h
 
 Matrices are defined as `Matrix<Rows, Cols, Type>`. The shorthands `Matrix2<Type> = Matrix<2, 2, Type>`, and similar for `Matrix3` and `Matrix4`, are also available.
 
