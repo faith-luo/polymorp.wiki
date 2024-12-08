@@ -9,7 +9,7 @@ To get started, simply include the UnitLib headers into your project.
 The entrypoints into the library consist of three headers, like so:
 * `UnitLib/Unit.h`
 * `UnitLib/Vector.h`
-* 'UnitLib/Matrix.h`
+* `UnitLib/Matrix.h`
 
 `Unit.h` and `Vector.h` can be used on their own. They are totally separable from one another. `Matrix.h` is totally separable from `Unit.h`, but includes `Vector.h`. Feel free to delete unused headers.
 
