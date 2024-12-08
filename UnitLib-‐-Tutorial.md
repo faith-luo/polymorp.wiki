@@ -150,8 +150,73 @@ auto m3 = m1 * m2;   // Matrix<4, 4, float>;
 auto m4 = m2 * Vector4<double>{}; // Vector<4, double>;
 ```
 
+These are all the basics! More in-depth guides can be found below.
+
+# Type Utilities
+
+The following type utilities exist. They are part of the base functionality of the library and are accessible via any header.
+
+```
+CanMultiply
+MultiplyType
+
+
+CanDivide
+DivideType
+
+CanAdd
+AddType
+
+CanSubtract
+SubtractType
+```
+
+Out of these, `MultiplyType` and `DivideType` will probably be the most widely used. These are particularly useful when defining units using arithmetic, instead of having to do so directly.
+
+```
+using Meter = TypeAtomic<double, "meter">;
+using Second = TypeAtomic<double, "second">;
+
+// Direct definition
+using Meter_per_Second = MakeUnitIdentifier<UnitBase<"meter", std::ratio<1>>, UnitBase<"second", std::ratio<-1>>>
+
+// More intuitive
+using Meter_per_Second = DivideType<Meter, Second>;
+```
+
+However, `AddType` and `SubtractType` are also helpful for inspecting the result of operations that might seem semantically ambiguous - for instance, if `Kilometer{1} + Meter{1}` renders `Kilometer{1.001}` or `Meter{1001}`. Another such example is for resolving the common type of `double` + `int`. (These are, of course, totally deterministic and unambiguous in practice, but the resolution heuristic may not be obvious at first glance.)
+
+```
+using Meter = TypeAtomic<double, "meter">;
+using Kilometer = UnitMultRatio<Meter, std::ratio<1000>>;
+static_assert(( std::is_same_v<AddType<Meter, Kilometer>, Kilometer> ));
+
+using iMeter = TypeAtomic<int, "meter">;
+static_assert(( std::is_same_v<AddType<Meter, iMeter>, Meter> ));
+```
+
+They may also be helpful as static assertions on dimension checks, especially when using `auto`, or when working with user-defined types.
+
+
+
 # Unit
 
+## Defining Units
+
+## Units with Ratios
+
+## Units with Exponents
+
+## Units with Rational Exponents
+
+## Using User-Defined Types
+
+## `UnitMath.h`
+
 # Vector
+
+## Defining Vectors
+
+## Ve
 
 # Matrix
