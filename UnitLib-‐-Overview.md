@@ -13,6 +13,7 @@ UnitLib is a **zero-overhead**, **compile-time metadata** system, for **arbitrar
 
 It features:
 * Header-only so no compilation needed
+* No macros. (Not a single one.)
 * No differentiation between user-defined types and builtin types
 * Use underlying semantics for all operations
 * Natural integration between empty units and plain types
@@ -24,7 +25,45 @@ It features:
   * `Det(Matrix<N, N, Meter>) -> Meter^N`
   * `Inv(Matrix<N, N, Meter>) -> Matrix<N, N, Meter^-1>`
 
+### Existing work
 
+`UnitLib` combines unit annotation and vector/matrix operations into a unified system. (This is important so that, for instance, `NormSquared(Vector<Meter>)` can be interpreted as `Meter^2`.
+
+There is a long history existing work in both of these domains. For units:
+* [nholthaus/units](https://github.com/nholthaus/units)
+* [bernedom/SI](https://github.com/bernedom/SI)
+
+However, nearly all of these are written pre-C++20 and therefore lack much of the functionality that C++20 concepts can offer. Therefore, they tend to:
+* Use extensive macros
+* Only support predefined types like `double` and `int`
+* Tend to assert the use of specific sets of operations such as `+`,`-`,`*`,`/`
+* Only support predefined units, such as SI length, time, mass, etc
+
+By contrast, UnitLib:
+* Does not use a single macro
+* Can be defined for any underlying type
+* Can be used on units that define any underlying set of operations, such as only `+-` or only `*/`
+* Can support any arbitrary combination of underlying units
+
+Similarly, for matrices and vectors, there are existing libraries
+* [glm](https://github.com/g-truc/glm)
+* [Eigen](http://eigen.tuxfamily.org)
+
+These existing libraries, also built pre-C++20, tend to:
+* Also use extensive macros
+* Only support dimensions of 2, 3 or 4 (for both Vectors and Matrices)
+* Only support predefined types like `double` and `int`
+* Require different definitions for every matrix dimension and type (`matrix_int2x2`, `matrix_float3x4`, etc)
+
+By contrast, UnitLib:
+* (Still) Does not use macros
+* Supports arbitrary dimensions
+* Supports arbitrary types, including user-defined types
+* Has a single universal definition for Vector, and a single definition for Matrix
+
+In general, you SHOULD use UnitLib if:
+
+You should NOT use UnitLib if:
 
 ### Structure
 
