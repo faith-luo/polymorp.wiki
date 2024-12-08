@@ -61,9 +61,27 @@ By contrast, UnitLib:
 * Supports arbitrary types, including user-defined types
 * Has a single universal definition for Vector, and a single definition for Matrix
 
+In short, `UnitLib` offers:
+* Equivalent functionality to both existing Unit and matrix/vector libraries,
+* and unifies them,
+* without using macros,
+* using a fraction of the amount of code in a way that is much more easily maintainable (and therefore modifiable per-usecase),
+* while supporting a vastly more general set of features (arbitrary dimensions, types, and units)
+* with essentially zero performance overhead against widely-used libraries.
+
+UnitLib thusly demonstrates the power of C++20. This, however, is also its major drawback, as C++20 is not as widely supported in compilers. In addition, it is not nearly as battle-tested and optimized as widely-used libraries, many of which have stood the test of millions of users over decades of use, and have implemented every possible micro-optimization, such as SIMD, parallelization, and so on.
+
 In general, you SHOULD use UnitLib if:
+* Your project can support C++20
+* You want to be able to define your own types
+* Performance is important, but microsecond optimizations are not essential
+* You're interested in modifying library internals in a way that's easily understandable and maintainable
 
 You should NOT use UnitLib if:
+* Your project needs to prioritize compatibility with older devices or compilers
+* You don't mind using builtin types like `double`
+* Performance is absolutely essential, and microsecond optimizations count
+* You don't need to modify library internals (and are OK with indecipherable macros)
 
 ### Structure
 
