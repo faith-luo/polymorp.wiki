@@ -99,7 +99,7 @@ Simply delete the unneeded headers and the project will compile sensibly.
 
 There is also a utility file `Print.h` which overrides `operator>>` for all builtin UnitLib types, and which includes the whole library. This is because we make prescriptive decisions on how to format the iostream data that other projects might not want to follow. Therefore, we assume that any project including `Print.h` is still in a debug/development state and has not yet reached production, and separability is not as much of a concern. Users are encouraged to override and implement their own print functions.
 
-### Design pillars
+## Design pillars
 
 * No differentiation between user-defined types and builtin types
 * Use underlying semantics for all operations
