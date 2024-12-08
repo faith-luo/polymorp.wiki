@@ -1,3 +1,54 @@
+# Getting Started
+
+To get started, simply include the UnitLib headers into your project.
+
+The entrypoints into the library consist of three headers, like so:
+* `UnitLib/Unit.h`
+* `UnitLib/Vector.h`
+* 'UnitLib/Matrix.h`
+
+`Unit.h` and `Vector.h` can be used on their own. They are totally separable from one another. `Matrix.h` is totally separable from `Unit.h`, but includes `Vector.h`. Feel free to delete unused headers.
+
+`UnitLib/Print.h` is a useful utility file for printing structured information about Units, Vectors, and Matrices in a sensible way. It will include `Unit.h`, `Vector.h`, and `Matrix.h` under the hood, so it's best to be used during debugging only. An example output looks like this:
+```
+#include "UnitLib/Print.h"
+
+// in main function:
+using Worldspace = TypeAtomic<double, "worldspace">;
+using Objectspace = TypeAtomic<double, "objectspace">;
+using World_per_Object = DivideType<Worldspace, Objectspace>;
+Worldspace ws{2.3};
+World_per_Object wps{4.5};
+std::cout << ws << std::endl;
+std::cout << wps << std::endl;
+
+// output:
+// u{ double ( worldspace 1; ) X1;  2.3 }
+// u{ double ( objectspace -1; worldspace 1; ) X1;  4.5 }
+
+Vector3<double> dvec{1.0, 2.0, 3.0};
+Vector3<World_per_Object> wvec{1.0, 2.0, 3.0};
+std::cout << dvec << std::endl;
+std::cout << wvec << std::endl;
+// output:
+// v{ double; [N=3]; (1 2 3) }
+// v{ double ( objectspace -1; worldspace 1; ) X1; [N=3]; (1 2 3) }
+
+
+Matrix2<double> dmat{{1.0, 2.0}, {3.0, 4.0}};
+Matrix2<World_per_Object> wmat{{1.0, 2.0}, {3.0, 4.0}};
+std::cout << dmat << std::endl;
+std::cout << wmat << std::endl;
+// output:
+// m{{ double; [M=2, N=2];
+//  1 2
+//  3 4 }}
+// m{{ double ( objectspace -1; worldspace 1; ) X1; [M=2, N=2];
+//  1 2
+//  3 4 }}
+
+```
+
 ## Units
 
 Units are defined like so:
