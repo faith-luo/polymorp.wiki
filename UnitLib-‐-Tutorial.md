@@ -1,8 +1,8 @@
-# Getting Started
-
-1. Read this section ("Getting Started")
+1. Read "Getting Started"
 2. To dive in quickly, just read ["TLDR Quickstart Guide"](#tldr-quickstart-guide)
 3. To learn more about the details of the library, work through the remaining tutorials (from `Type Utils` onwards).
+
+# Getting Started
 
 To get started, simply include the UnitLib headers into your project.
 
