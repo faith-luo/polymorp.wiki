@@ -301,7 +301,7 @@ The underlying value of a unit is accessed with `GetValue()`.
 ```
 assert(( Meter{1.5}.GetValue() == 1.5 ));
 ```
-
+## Unit Constructors
 
 ## Using User-Defined Types
 Units only ever use underlying semantics. This is why we call `UnitLib` a "compile-time metadata system". Therefore, any type can be used as a unit, even regardless of the operations it supports (thanks to C++ concepts). Only the subset of the Unit operations that the underlying type supports are exposed by the resulting type. (The Unit operations are primarily arithmetic operations like `+`, `-`, `*`, `/`; subscript and binary operations are not a concern.)
@@ -444,6 +444,92 @@ ClippedMeter_2 cm = m0 * m0;
 ```
 
 ## Units and Plaintypes
+
+Units and non-unit types (referred to as "plain types") are totally interoperable.
+
+For instance, units can both be left-multiplied and right-multiplied by plaintypes.
+```
+using Meter = TypeAtomic<double, "meter">;
+Meter m1{1.5};
+Meter x = 1.5 * m1; // OK
+Meter x = m1 * 2.0; // also OK
+```
+These operations are, pedantically speaking, _not_ commutative. The reason is that the underlying multiplication might not necessarily be commutative. Specifically, in the above example, the first case left-multiplies `double` with `double`, while the second case right-multiplies `double` with `double`. Obviously, multiplication with `double` is commutative, but that should not be assumed to be the case.
+
+Consider the following degenerate example:
+```
+using StrangeMeter = TypeAtomic<Matrix2<double>, "meter">;
+StrangeMeter x{Matrix2<double>{1, 2, 0, 1}};
+Matrix2<double> y{0, 1, 1, 0};
+// change to this to make it compile
+// StrangeMeter y{Matrix2<double>{0, 1, 1, 0}};
+// Outputs different results
+std::cout << (x * y) << std::endl;
+std::cout << (y * x) << std::endl;
+```
+In practice, this code does not actually compile because we specifically exclude using container types (Vectors or Matrices) as plain types since doing so would result in semantically correct but bizarre behavior, such as the product of a `Vector3` and `Vector2` being a `Vector3<Vector2>` (whereas one would probably expect a compilation error). However, the non-commutative nature of underlying operations remains the case, and is worth illustrating. To see this, one can wrap the `Matrix y` in another `StrangeMeter`, and observe that the resultant products are non-commutative.
+
+The following operations between units and plaintypes have potential overloads (conditioned on, as per usual, the underlying types supporting the operations).
+
+* `Unit<A> * B`
+* `A * Unit<B>`
+* `Unit<A> / B`
+* `A / Unit<B>`
+* `Unit<A>{B}`
+
+In general, these are rightside and leftside multiplication and division, and construction (described more in detail above).
+
+There are additional overloads that apply only to Empty Units. These are covered in the next section.
+
+## Empty Units and Plaintypes
+
+An Empty Unit is a unit that represents a dimensionless scalar like the number 2 or a graviational constant. It has an Empty UID or length 0.
+
+You can check if a unit is empty by using `IsEmptyUnit` or with `IsEmptyUid` with the builitin type trait on `typename Unit::uid`, like so:
+
+```
+using Meter = TypeAtomic<double, "meter">;
+auto x = Meter{1} / Meter{1};
+static_assert(( IsEmptyUnit<decltype(x)> ));
+static_assert(( IsEmptyUid<typename decltype(x)::uid> ));
+```
+
+The general rule is that Empty Units and plain types are completely interchangeable, i.e. anywhere `EmptyUnit<T>` can be used, `T` can be used, and anywhere `T` can be used, `EmptyUnit<T>` can be used.
+
+It is technically possible, using concepts, to override operations such that the result of, for instance, `Meter / Meter` directly returns `double` instead of `EmptyUnit<double>`. There is some discussion to be had around this, but in general we choose not to do so because an empty unit can still contain some ratio information. 
+
+In particular, the return type of `Kilometer / Meter` is an unusual type which is an empty unit with ratio `1000`, sometimes called a `Kilo`:
+```
+using Meter = TypeAtomic<double, "meter">;
+using Kilometer = UnitMultRatio<Meter, std::ratio<1000>>;
+using Kilo = DivideType<Kilometer, Meter>;
+static_assert(( Kilo{1} == 1000 ));
+```
+It is important to retain ratio information, otherwise, for instance, the type of `Kilometer / Meter * Meter` would be `Meter` rather than `Kilometer`: `Kilometer` / `Meter` would first produce a `double`, then `double` * `Meter` would produce `Meter`. This is probably unexpected behavior for anyone doing this kind of operation, as one would hope to have the original quantity retained when inverting an operation like division by a physical quantity.
+
+Empty units can be defined with the helper `EmptyUnit<T>`:
+
+```
+using dUEmpty = EmptyUnit<double>;
+using dUKilo = UnitMultRatio<dUEmpty, std::ratio<1000>>;
+using strEmpty = EmptyUnit<std::string>;
+```
+
+The following operations between Empty Units and plain types are available, conditioned as per usual on underlying operations existing, in addition to the universal ones applying to all units as described in the previous section.
+
+* `EmptyUnit<A> + B`
+* `A + EmptyUnit<B>`
+* `EmptyUnit<A> - B`
+* `A - EmptyUnit<B>`
+* `EmptyUnit<A> = B` 
+* `A = EmptyUnit<B>`
+* `EmptyUnit<A> == B` 
+* `A == EmptyUnit<B>`
+* `EmptyUnit<A> <=> B` 
+* `A <=> EmptyUnit<B>`
+
+In general, these are rightside and leftside addition and subtraction, assignment, equality comparison, and `<=>` comparison (meaning `<`, `>`, `<=`, `>=`).
+
 
 ## `UnitMath.h`
 
