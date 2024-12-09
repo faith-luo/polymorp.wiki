@@ -309,6 +309,20 @@ using Meter_Type = typename Meter::type;
 using Meter_UID = typename Meter::uid;
 using Meter_Ratio = typename Meter::ratio;
 ```
+## Literal Operators
+
+Starting in C++11, it is possible to define literal operators (similar to how `2.0f` specifies a `float`, as opposed to a `double` as `2.0`).
+
+These are useful when used in conjunction with units. It's recommended to define them for often-used units, like so:
+```
+Meter operator"" _m(long double val)
+{
+    return Meter{val};
+}
+
+Meter x = 1_m;
+```
+
 ## Unit Constructors
 
 As per usual, unit constructors are defined using underlying constructors. Therefore, a Unit is constructible by:
@@ -607,7 +621,7 @@ assert(( unit_abs(-2.0) == 2.0 ));
 A `Vector` has a length `N` and an underlying `Type`.
 
 ```
-using Vec2f = Vector2<2, float>;
+using Vec2f = Vector<2, float>;
 ```
 
 Built-in type traits allow both `N` and `Type` to be inspected:
@@ -616,9 +630,78 @@ using Vec_Type = typename Vec2f::type;
 constexpr size_t Vec_n = Vec2f::n;
 ```
 
+The shorthands `Vector2`, `Vector3`, and `Vector4` are also available.
+```
+using Vec2f = Vector2<float>;
+```
+
 ## Vector Constructors
 
+A vector is constructible by any list of types (of size N or less) that the underlying type is constructible by. So, for instance, a `Vector2<double>` could be constructed by `double`, `int`, since `double` is constructible by `double` and `int`.
+
+The default constructor for a vector simply uses the default constructor of the underlying type. So:
+```
+Vector2<std::string>{}; // "", ""
+Vector2<double>{}; // 0, 0
+```
+
+Importantly, when interfacing with units, this means that Vectors can be defined using the underlying type of the unit, instead of having to specify the Unit initializer (or suffix if using literal operators) in every component.
+```
+using Meter = TypeAtomic<double, "meter">;
+Meter operator"" _m(long double val)
+  { return Meter{val}; }
+
+Vector2<Meter>{1_m, 2_m}; // ok
+Vector2<Meter>{1.0, 2.0}; // but this is easier
+```
+
 ## Accessors
+
+A variety of accessors are available. The most straightforward is to use subscript `[]`.
+```
+Vector3<float> v{1, 2, 3};
+// non-const
+v[1] = 10;
+// const
+std::cout << v[1] << std::endl; // prints 10
+```
+
+In general, this is the fastest access. There is a slightly slower, but safer `.Get()` that adds a range check, available in const and non-const versions:
+```
+Vector3<float> v{1, 2, 3};
+float y = v.Get(4); // compilation error
+v.Get(2) = 4;
+std::cout << v << std::endl; // v is {1, 2, 4}
+```
+
+Vectors use `std::array` under the hood. The underlying array can be accessed with `GetData()`, which might be useful if trying to assign a an entire array at a time instead of componentwise, or for iteration.
+
+```
+Vector3<float> v{1, 2, 3};
+std::array<float> arr = v.GetData();
+```
+
+Syntactic sugar accessors `.x()`, `.y()`, `.z()`, and `.w()` are also available. They are provided based on minimum vector size; `.x()` is available for `N >= 2`, `.y()` is available for `N >= 3`, and so on. So, `Vector<10, float>::x()` is also a fine accessor. They are available in const and non-const versions. 
+```
+// const version
+Vector3<float> v{1, 2, 3};
+float x = v.Get(x);
+
+// non-const version
+v.y() = 10; // v is now {1, 10, 3}
+```
+
+These are provided primarily due to how often they are used in 3D math code, and may make certain code easier to read, as in below:
+```
+struct Rect {
+  float x; float y;
+  float width; float height;
+};
+
+Vector3<float> v{1, 2, 3};
+Rect r = { .x = v.x(), .y = v.y() };
+```
+
 
 ## Componentwise Arithmetic
 
