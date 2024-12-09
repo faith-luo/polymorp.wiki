@@ -239,7 +239,62 @@ static_assert(( std::is_same_v<decltype(d1), InvertType<Meter>> ));
 
 # Unit
 
+## Anatomy of a Unit
+
+A unit is a vector of `UnitLeaf`s, invariant under sorting and merging, paired with a ratio and an underlying type.
+
+A UnitLeaf is a tuple of symbol and exponent, and comprises a basic indivisible physical quantity in the scientific sense. Meters, seconds, kilograms, would all represent UnitLeafs. A unit like `m/s^2` simply comprises of two UnitLeafs - `(Meter, 1), (Second, -2)`.
+
+If a UnitLeaf vector is already in its sorted and merged form, namely – it is lexographically sorted; there are no duplicate symbols; there are no zero exponents – then it is a `UnitIdentifier`.
+
+Thus, a Unit is uniquely defined by its `UnitIdentifier` (or `UID`) and its ratio. For instance, Kilograms and grams have the same `UID`, as do `km/s^2` and `m/s^2`, or `m^2` and `km^2`. They merely differ in ratios.
+
+Units may only be added, subtracted, assigned, or compared if their UIDs match (though that is a necessary but not sufficient condition, as we must also check if the operation is supported by the underlying type). UIDs impose no restrictions on multiplication or division, although they will generate new UIDs via the operation.
+
+Generally, users do not have to worry about forming valid UIDs. This is handled by library internals. Any units that are defined by users will get turned into their unique forms at templating time, so `Meter, Second` and `Second, Meter` will end up representing the same UID.
+
+A Unit with an empty UID represents a dimensionless scalar quantity, such as the number 2 or the gravitational constant `g`. They are reffered to as **Empty Units** (`EmptyUnit` in code), and should be treated essentially identically to plain types like **double** and **int**.
+
+It is, technically, a potential design choice to coerce Empty Units into plain types. It would not be difficult, for instance, to render a `double` from `Meter / Meter` instead of `Meter<double>`. However, we have made the choice not to do this because Empty Units also hold ratio information. For instance, `Kilometer / Meter` renders an Empty Unit with a ratio of 1000, a "Kilo". This may have no meaningful physical representation, but if one were to, for instance, divide a Kilometer by a meter, and then multiply by a meter, one would probably hope to be returned a Kilometer by the end of that calculation instead of a meter. Therefore, we aim to retain ratio information, and do not coerce Empty Units into plain types (although they are fully interoperable).
+
 ## Defining Units
+
+The most straightforward way to define a Unit is with the helper `TypeAtomic<typename Type, StringLiteral Symbol>`.
+```
+using Meter = TypeAtomic<double, "meter">;
+using iMeter = TypeAtomic<int, "meter">;
+```
+This will generate a unit with a single UnitLeaf of exponent one with the given type and symbol.
+
+`StringLiteral` is a trick to allow for compile-time strings; what's important in the context of using the library is that they can only be used with double quotes (as in the above examples) or with `constexpr char[]`, as below. They cannot be used with `const char*` or `std::string`, even as `constexpr`.
+```
+constexpr char OBJECTSPACE[] = "objectspace";
+
+using Objectspace = TypeAtomic<double, OBJECTSPACE>;
+
+constexpr char * WORLDSPACE = "worldspace";
+using Objectspace = TypeAtomic<double, WORLDSPACE>;  // causes compilation error
+```
+
+There are also the shorthand `dAtomic`, `fAtomic`, and `iAtomic` for doubles, floats, and ints respectively.
+```
+using Meter = dAtomic<"meter">;
+using iMeter = iAtomic<"meter">;
+```
+
+To build complex units, the most straightforward way is to use arithmetic helpers like `MultiplyType` and `DivideType`. However, you can also use the `Unit` template directly with the `MakeUnitIdentifer` helper. `UnitBase` is a proxy for `UnitLeaf`. (These examples are also shown in the above section.)
+```
+using Meter = TypeAtomic<double, "meter">;
+using Second = TypeAtomic<double, "second">;
+
+// Direct definition
+using Meter_per_Second = Unit<double, MakeUnitIdentifier<UnitBase<"meter", std::ratio<1>>, UnitBase<"second", std::ratio<-1>>>, std::ratio<1>>; 
+// Omit Ratio = std::ratio<1>, which is defaulted
+using Meter_per_Second = Unit<double, MakeUnitIdentifier<UnitBase<"meter", std::ratio<1>>, UnitBase<"second", std::ratio<-1>>>>; 
+
+// More intuitive
+using Meter_per_Second = DivideType<Meter, Second>;
+```
 
 ## Units with Ratios
 
