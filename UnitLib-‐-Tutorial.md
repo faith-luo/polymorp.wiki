@@ -773,9 +773,30 @@ assert(( NormSquared(v) == Meter_2{4} ));
 
 ## Cross Product
 
-For Vectors of length 3 _only_, the cross product is defined if the underlying type:
+For Vectors of length 3 _only_, the cross product between `Vector<3, A>` and `Vector<3, B>` is defined if `A` and `B` satisfy:
+* `A` * `B` is defined
+* The resultant type of `A` * `B` is closed under addition
+* The resultant type of `A` * `B` is closed under subtraction
+
+The return type of the cross product is `Vector<3, MultiplyType<A, B>>`. It is offered as a member function on Vectors of length 3 only (thanks to function specialization with `requires`).
+```
+using Meter = TypeAtomic<double, "meter">;
+assert((Vector3<double>{1, 0, 0}.Cross(Vector3<double>{0, 1, 0}) == Vector3<double>{0, 0, 1}));
+assert((Vector3<Meter>{0, 1, 0}.Cross(Vector3<double>{0, 0, 1}) == Vector3<Meter>{1, 0, 0}));
+```
 
 ## `VectorMath.h`
+
+`VectorMath.h` contains the `Norm` and `Norm_d` functions. `Norm` interfaces with Units to compute a properly-typed norm, enforcing that the square root on the squared type must be defined. `Norm_d` computes the resulting norm as a double, but still necessitates that `Norm` is well-defined.
+
+```
+using Meter = TypeAtomic<double, "meter">;
+Vector2<double> v{2, 0};
+assert((Norm(v) == 2));
+assert((Norm(Vector2<Meter>{3, 4}) == Meter{5}));
+// using Norm_d
+assert((Norm_d(Vector2<double>{3, 4}) == 5));
+```
 
 # Matrix
 
