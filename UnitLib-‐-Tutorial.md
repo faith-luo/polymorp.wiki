@@ -702,12 +702,78 @@ Vector3<float> v{1, 2, 3};
 Rect r = { .x = v.x(), .y = v.y() };
 ```
 
-
 ## Componentwise Arithmetic
+
+By default, basic arithmetic operations (`+`, `-`, `*`, `/`) on Vectors are all done component-wise. As per usual, an operation is supported if and only if the underlying type supports it.
+
+```
+using Meter = TypeAtomic<double, "meter">;
+using Meter_2 = UnitExpI<Meter, 2>;
+
+// componentwise addition
+assert(( Vector2<double>{1, 2} + Vector2<double>{2, 2} == Vector2<double>{3, 4} ));
+// componentwise subtraction
+assert(( Vector2<double>{1, 2} - Vector2<int>{2, 2} == Vector2<double>{-1, 0} ));
+
+// componentwise multiplication
+assert(( Vector2<Meter>{1, 2} * Vector2<Meter>{2, 2} == Vector2<Meter_2>{2, 4} ));
+// componentwise division
+assert(( Vector2<Meter>{1, 2} / Vector2<double>{2, 2} == Vector2<double>{0.5, 1} ));
+```
+
+These apply even to user-defined types, such as the toy example `AdditiveString` as described in the Appendix and in the Unit section.
+```
+assert(( Vector2<AdditiveString>{"hellobye", "hellobye"} + Vector2<AdditiveString>{"bye", "bye"}
+   == Vector2<AdditiveString>{"hellobyebye", "hellobyebye"} ));
+assert(( Vector2<AdditiveString>{"hellobye", "hellobye"} - Vector2<AdditiveString>{"bye", "bye"}
+   == Vector2<AdditiveString>{"hellobye", "hellobye"} ));
+```
 
 ## Scalar Arithmetic
 
-## Cross Product, Dot Product, Norm
+Vectors can be left and right-multiplied, and right-divided only by scalars, provided the underlying types support them.
+
+```
+using Meter = TypeAtomic<double, "meter">;
+using Meter_2 = UnitExpI<Meter, 2>;
+// left and right-multiply
+assert(( Meter{1} * Vector2<Meter>{1, 2} == Vector2<Meter_2>{1, 2} ));
+assert(( Vector2<Meter>{1, 2} * Meter{1} == Vector2<Meter_2>{1, 2} ));
+// divide
+assert(( Vector2<Meter>{1, 2} / Meter{1} == Vector2<double>{1, 2} ));
+```
+
+## Dot Product, Norm-Squared
+
+For Vectors of any length `N`, the dot product between `Vector<N, A>` and `Vector<N, B>` is defined if `A` and `B` satisfy:
+* `A` * `B` is defined
+* The resultant type of `A` * `B` is closed under addition
+The second clause is to prevent unusual situations where, for instance, the type of `(A * B) + (A * B)` might be different from `(A * B) + (A * B) + (A * B)`.
+
+The dot product is available as a member function as `.Dot()`, and the resultant type is `MultiplyType<A, B>`:
+
+```
+using Meter = TypeAtomic<double, "meter">;
+Vector2<Meter> v{1, 1};
+assert(( v.Dot(Vector2<float>{1, 1}) == Meter{2} ));
+```
+
+The norm-squared of a vector of any length `N` and type `T` is defined if the Dot product on `T` with itself is defined. Namely, `T` * `T` is defined and the resultant type is closed under addition.
+
+Norm-squared is available only as a non-member function. Moreover, norm is not available by default, and must be included via `VectorMath.h`.
+
+The reason for this is that `Norm` relies on a generalized notion of square root on the resultant type of `NormSquared`, and this cannot possibly coexist with the maximally general definition of Vectors that UnitLib strives for. Therefore, `Norm` necessarily must be defined as a non-member so that it can handle square root types for Units and the such, and moreover is isolated into a separate header `VectorMath.h`. Since `Norm` must be a non-member, `NormSquared` is made a non-member in order to match syntax, even though the set of types that supports `NormSquared` is far more general.
+
+```
+using Meter = TypeAtomic<double, "meter">;
+using Meter_2 = UnitExpI<Meter, 2>;
+Vector2<Meter> v{2, 0};
+assert(( NormSquared(v) == Meter_2{4} ));
+```
+
+## Cross Product
+
+For Vectors of length 3 _only_, the cross product is defined if the underlying type:
 
 ## `VectorMath.h`
 
