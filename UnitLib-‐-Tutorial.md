@@ -332,47 +332,11 @@ In this case, even though `ClippedDouble` would appear to be a degenerate type w
 
 Therefore, it is essential that `UnitLib` supports unit annotation on _any_ type, whether it is builtin or user-defined, and regardless of the operations it supports. We do not want to coerce or require a full set of arithmetic operations on an annotated type.
 
-Here is a code example for the `ClippedDouble` case:
+For implementation of the `ClippedDouble` class, see the Appendix.
+
+A code sample illustrating its use-case is given below:
 ```
-// Represents the interval [lowerBound, upperBound]
-template <typename T>
-concept ClipBounds = requires {
-    { T::lowerBound } -> std::convertible_to<double>;
-    { T::upperBound } -> std::convertible_to<double>;
-};
-
-template <ClipBounds Bounds>
-double clip(double val)
-{
-    double width = Bounds::upperBound - Bounds::lowerBound;
-    double offsetVal = val - Bounds::lowerBound;
-
-    double rem = std::fmod(offsetVal, width);
-    return Bounds::lowerBound + (rem < 0 ? rem + width : rem);
-}
-
-// Clips values to [Bounds::lowerBound, Bounds::upperBound]
-template <ClipBounds Bounds>
-class ClippedDouble
-{
-public:
-    ClippedDouble() : value{0} {};
-    ClippedDouble(double val) : value(clip<Bounds>(val)) {};
-
-    inline ClippedDouble<Bounds> &operator=(double other)
-    {
-        value = clip<Bounds>(other);
-        return *this;
-    }
-
-    inline operator double() const
-    {
-        return value;
-    }
-
-private:
-    double value;
-};
+TODO: <code>
 ```
 
 ## Units with Ratios
@@ -546,3 +510,129 @@ ClippedMeter_2 cm = m0 * m0;
 ## Ve
 
 # Matrix
+
+# Appendix
+
+## ClippedDouble
+```
+// Represents the interval [lowerBound, upperBound]
+template <typename T>
+concept ClipBounds = requires {
+    { T::lowerBound } -> std::convertible_to<double>;
+    { T::upperBound } -> std::convertible_to<double>;
+};
+
+template <ClipBounds Bounds>
+double clip(double val)
+{
+    double width = Bounds::upperBound - Bounds::lowerBound;
+    double offsetVal = val - Bounds::lowerBound;
+
+    double rem = std::fmod(offsetVal, width);
+    return Bounds::lowerBound + (rem < 0 ? rem + width : rem);
+}
+
+// Clips values to [Bounds::lowerBound, Bounds::upperBound]
+template <ClipBounds Bounds>
+class ClippedDouble
+{
+public:
+    ClippedDouble() : value{0} {};
+    ClippedDouble(double val) : value(clip<Bounds>(val)) {};
+
+    inline ClippedDouble<Bounds> &operator=(double other)
+    {
+        value = clip<Bounds>(other);
+        return *this;
+    }
+
+    inline operator double() const
+    {
+        return value;
+    }
+
+private:
+    double value;
+};
+```
+
+## PrimeField
+
+```
+template <uint P>
+constexpr uint PositiveMod(const intmax_t &val)
+{
+    intmax_t rem = (val % P);
+    return rem < 0 ? static_cast<uint>(rem + P) : static_cast<uint>(rem);
+}
+
+// Example class that supports add and subtract and ALSO ratio
+template <uint P>
+class PrimeField
+{
+public:
+    static constexpr uint p = P;
+    inline PrimeField(intmax_t val) : value(PositiveMod<P>(val)) {};
+
+    // Add/subtract operations
+    inline PrimeField<P> operator+(const PrimeField<P> &other) const
+    {
+        return PrimeField(PositiveMod<P>(value + other.value));
+    }
+
+    inline PrimeField<P> operator-(const PrimeField<P> &other) const
+    {
+        return PrimeField(PositiveMod<P>(static_cast<int>(value) - static_cast<int>(other.value)));
+    }
+    // Mult/divide
+    inline PrimeField<P> operator*(const PrimeField<P> &other) const
+    {
+        return PrimeField(PositiveMod<P>(value * other.value));
+    }
+
+    inline PrimeField<P> MultInv() const
+    {
+        // Use fermat's little theorem
+        // x = a^(P-2), so need to multiply P-3 times
+        uint res = value;
+        for (uint i = 0; i < P - 3; i++)
+        {
+            res = (res * value) % P;
+        }
+
+        return res;
+    }
+
+    inline PrimeField<P> operator/(const PrimeField<P> &other) const
+    {
+        if (other.value == 0)
+        {
+            throw std::runtime_error("Divide by zero");
+        }
+        return (*this) * other.MultInv();
+    }
+
+    // Ratio operations
+    inline PrimeField<P> operator*(const intmax_t &other) const
+    {
+        return PrimeField(PositiveMod<P>(value * other));
+    }
+
+    inline PrimeField<P> operator/(const intmax_t &other) const
+    {
+        if (other % P == 0)
+        {
+            throw std::runtime_error("Divide by zero");
+        }
+        return (*this) * PrimeField<P>{PositiveMod<P>(other)}.MultInv();
+    }
+
+    inline bool operator==(const PrimeField<P> &other) const
+    {
+        return value == other.value;
+    }
+
+    // Value holder
+    uint value;
+};
+```
