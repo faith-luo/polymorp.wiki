@@ -567,11 +567,38 @@ unit_sqrt(Kilometer) -> compilation error: ratio 1000/1 does not have a rational
 
 Similar to the arithmetic helpers such as `CanMultiply`/`MultiplyType`, many of our math functions provide helpers for verifying and inspecting the types of these functions at compile-time.
 
+```
+using Meter = TypeAtomic<double, "meter">;
+using Kilometer = UnitMultRatio<Meter, std::ratio<1000>>;
+
+static_assert(( HasSquareRoot<double> ));
+static_assert(( HasSquareRoot<Meter> ));
+static_assert(( !HasSquareRoot<Kilometer> ));
+
+static_assert(( std::is_same_v<SquareRootType<double>, double> ));
+static_assert(( std::is_same_v<SquareRootType<Meter>, UnitExp<Meter, std::ratio<1, 2>>> ));
+
+double x = unit_sqrt(2.0); // 1.414...
+auto y = unit_sqrt(Meter{2.0}); // 1.414... Meter^1/2
+```
+
 Since type safety is one of our chief concerns, this is in general a common pattern for `UnitLib`: provide a function, provide a concept that verifies the input of the function, and provide a type transformer to inspect the return type of the function.
 
-`unit_ratio_pow`
+`unit_ratio_pow` computes the rational exponent of a plaintype or unit, provided the underlying type supports `std::pow`. Its helper concept/types are `HasRatioPow` and `RatioPowTypes`.
 
-`unit_abs`
+```
+static_assert(( RatioCanExp<Kilometer, std::ratio<2, 3>> ));
+static_assert(( !RatioCanExp<Kilometer, std::ratio<1, 4>> ));
+
+auto z = unit_ratio_pow<std::ratio<2, 3>>( Kilometer{1} ); // 1 Meter^2/3 with ratio 100
+double y = unit_ratio_pow<std::ratio<2, 3>>(1000); // 100
+```
+
+`unit_abs` computes the absolute value of a plaintype or unit, as long as it is constructible by zero and unary-negatable.
+```
+assert(( unit_abs(Meter{-1}) == Meter{1} ));
+assert(( unit_abs(-2.0) == 2.0 ));
+```
 
 # Vector
 
