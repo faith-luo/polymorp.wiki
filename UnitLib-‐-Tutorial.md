@@ -301,7 +301,29 @@ The underlying value of a unit is accessed with `GetValue()`.
 ```
 assert(( Meter{1.5}.GetValue() == 1.5 ));
 ```
+
+Units have built-in type traits for inspecting their underlying `Type`, `UID` and `Ratio`:
+```
+using Meter = TypeAtomic<double, "meter">;
+using Meter_Type = typename Meter::type;
+using Meter_UID = typename Meter::uid;
+using Meter_Ratio = typename Meter::ratio;
+```
 ## Unit Constructors
+
+As per usual, unit constructors are defined using underlying constructors. Therefore, a Unit is constructible by:
+* Any type its underlying type is also constructible by,
+* Or another Unit with the same UID and a type that the underlying type is constructible by (mostly for conversion, especially with ratios)
+
+```
+using Meter = TypeAtomic<double, "meter">;
+using iMeter = TypeAtomic<int, "meter">;
+
+Meter x1{(double)2.0}; // ok
+Meter x2{(int)2};      // ok, since double{int} is ok using uniform initialization syntax
+Meter x3{Meter{2.0}}   // ok
+Meter x4{iMeter{2}}    // ok, since double{int} is ok
+```
 
 ## Using User-Defined Types
 Units only ever use underlying semantics. This is why we call `UnitLib` a "compile-time metadata system". Therefore, any type can be used as a unit, even regardless of the operations it supports (thanks to C++ concepts). Only the subset of the Unit operations that the underlying type supports are exposed by the resulting type. (The Unit operations are primarily arithmetic operations like `+`, `-`, `*`, `/`; subscript and binary operations are not a concern.)
