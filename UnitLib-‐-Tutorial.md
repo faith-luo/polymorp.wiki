@@ -905,7 +905,39 @@ assert(( Matrix2<Meter>::Identity() == Matrix2<Meter>{1, 0, 0, 1} ));
 
 ## Matrix Multiplication
 
+Matrices can be multiplied provided their dimensions and types are compatible.
+```
+using Meter = TypeAtomic<double, "meter">;
+
+Matrix2<double> m{1, 2, 3, 4};
+Matrix2<double> id{1, 0, 0, 1};
+assert(( m * id == Matrix2<double>{1, 2, 3, 4} ));
+
+Matrix2<Meter> m2{1, 2, 3, 4};
+Matrix<2, 4, Meter> m3{1, 2, 3, 4, 5, 6, 7, 8};
+auto res = m2 * m3;
+static_assert(( std::is_same_v<decltype(res), Matrix<2, 4, UnitExpI<Meter, 2>>> ));
+```
+
 ## Matrix Determinant
+
+For a square NxN matrix, the matrix determinant is well-defined if the underlying `Type` satisfies:
+* The cross product is defined for `Type` on `Type`
+* `Type` can be multiplied by itself `N` times
+
+The second condition, checked by `CanExp<N, Type>` differs slightly from the sorts of helpers used for `unit_ratio_exp` in that it those helpers simply check that ratios are compatible without actually affirming the integrity of the underlying operator `*`. `CanExp<N, Type>`, on the other hand, essentially checks that the type `Type * Type ... (N times)` is well-defined.
+
+The reason is that the determinant has the type `Type^N`, representable with the helper `ExpType<N, Type>`. This is perhaps a somewhat little-known fact of matrices, but can be reasoned through by treating the determinant as a sort of generalized area calculation for the underlying linear transformation of the matrix. Therefore, the area of `Matrix2<Meter>` would be `Meter^2`.
+
+The determinant is calculated with the function `Det`.
+
+```
+using Meter = TypeAtomic<double, "meter">;
+Matrix<3, 3, double> mat = {{1, 7, 3}, {-1, 2, 4}, {2, 2, 1}};
+assert((Det(mat) == 39));
+Matrix<3, 3, Meter> mat2 = {{1, 7, 3}, {-1, 2, 4}, {2, 2, 1}};
+assert((Det(mat2) == UnitExpI<Meter, 3>{39}));
+```
 
 ## Matrix Inverse
 
