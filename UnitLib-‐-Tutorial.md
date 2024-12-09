@@ -296,13 +296,32 @@ using Meter_per_Second = Unit<double, MakeUnitIdentifier<UnitBase<"meter", std::
 using Meter_per_Second = DivideType<Meter, Second>;
 ```
 
+## Using User-Defined Types
+Units only ever use underlying semantics. This is why we call `UnitLib` a "compile-time metadata system". Therefore, any type can be used as a unit, even regardless of the operations it supports (thanks to C++ concepts). Only the subset of the Unit operations that the underlying type supports are exposed by the resulting type. (The Unit operations are primarily arithmetic operations like `+`, `-`, `*`, `/`; subscript and binary operations are not a concern.)
+
+So, for a degenerate type that only supports addition and not assignment or any other arithmetic operation, a Unit can still be defined. Assignment, subtraction, multiplication, etc. simply will not be exposed.
+
+```
+// class DegenerateAdder - overloads operator+ and nothing else
+
+using WeirdMeter = TypeAtomic<DegenerateAdder, "meter">; //totally fine
+std::cout << WeirdMeter{1} + WeirdMeter{2}; // OK
+auto x = WeirdMeter{1} - WeirdMeter{2}; // compilation error, - is not defined
+```
+UnitLib still treats these as "meters". It is uninterested in the semantics of what happens in the underlying type. All it cares about is: Units (or UIDs, specifically) stay the same when added or subtracted, and change when multiplied or divided.
+
+
+
+
 ## Units with Ratios
+
+One potentially useful type is `PrimeField<size_t P>`, which defines the set `Z_p` for prime P, the set of positive integers modulo prime P. This is a set where addition, multiplication, 
 
 ## Units with Exponents
 
 ## Units with Rational Exponents
 
-## Using User-Defined Types
+
 
 ## `UnitMath.h`
 
