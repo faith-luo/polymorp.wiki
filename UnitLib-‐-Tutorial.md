@@ -800,9 +800,62 @@ assert((Norm_d(Vector2<double>{3, 4}) == 5));
 
 # Matrix
 
+## Defining Matrices
+
+A `Matrix` has a number of rows `M`, a number of columns `N`, and an underlying `Type`, and can be defined as `Matrix<M, N, Type>`.
+```
+using Mat2f = Matrix<2, 2, float>;
+using Mat2x3i = Matrix<2, 3, int>;
+```
+
+The shorthands `Matrix2`, `Matrix3`, and `Matrix4` are also available for 2x2, 3x3, and 4x3 matrices respectively.
+```
+static_assert(( std::is_same_v<Matrix<2, 2, float>, Matrix2<float>> ));
+```
+
+The underlying data of an array is stored as `std::array<M, std::array<N, Type>>`.
+
 ## Matrix Constructors
 
+Similar to Vectors, a Matrix can be constructed by any list of types that its underlying type can be constructed by.
+
+Constructors are offered in two forms: one, as a two-dimensional initializer list of initializer lists; two, as a one-dimensional initializer list.
+
+```
+ Matrix2<double> m{{1, 2}, {3, 4}};
+ Matrix2<double> m2{1, 2, 3, 4};
+```
+
+The default constructor just uses the underlying type:
+```
+Matrix2<std::string> ms{}; // matrix of ""
+Matrix2<int> mi{}; // {{0, 0}, {0, 0}}
+```
+
 ## Accessors
+
+A variety of accessors are available. The fastest and most straightforward is to use double-subscript `[i][j]`. This is available in const and non-const versions (as are almost all accessors).
+```
+Matrix2<float> m1{};
+m1[0][0] = 2.0;
+std::cout << m1[0][0]; // 2.0
+```
+Under the hood, this returns a reference to the row `std::array<N, Type>`, meaning that subscripting can also be used for row access. This is available in `const` versions only.
+
+`.At(i, j)` is essentially equivalent in syntax speed, and may be preferred in situations where one does not want to accidentally store a temporary to the row `std::array`. It is also available `const` and non-const.
+```
+Matrix2<float> m1{};
+m1.At(0, 0) = 2.0;
+std::cout << m1.At(0, 0) // 2.0
+```
+
+`.Get(i, j)` is a safe, but slightly slower, access that does range checking on both row and column sizes. It is also available `const` and non-const.
+```
+Matrix2<float> m1{1, 2, 3, 4};
+// m1.Get(2, 3) = 0; // compilation error
+m1.Get(0, 0) = 2.0;
+std::cout << m1.Get(0, 0) // 2.0
+```
 
 ## Componentwise Addition/Subtraction
 
