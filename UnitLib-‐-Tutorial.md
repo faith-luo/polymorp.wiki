@@ -296,6 +296,7 @@ using Meter_per_Second = Unit<double, MakeUnitIdentifier<UnitBase<"meter", std::
 using Meter_per_Second = DivideType<Meter, Second>;
 ```
 
+
 ## Using User-Defined Types
 Units only ever use underlying semantics. This is why we call `UnitLib` a "compile-time metadata system". Therefore, any type can be used as a unit, even regardless of the operations it supports (thanks to C++ concepts). Only the subset of the Unit operations that the underlying type supports are exposed by the resulting type. (The Unit operations are primarily arithmetic operations like `+`, `-`, `*`, `/`; subscript and binary operations are not a concern.)
 
@@ -326,9 +327,39 @@ In this case, even though `ClippedDouble` would appear to be a degenerate type w
 Therefore, it is essential that `UnitLib` supports unit annotation on _any_ type, whether it is builtin or user-defined, and regardless of the operations it supports. We do not want to coerce or require a full set of arithmetic operations on an annotated type.
 
 Here is a code example for the `ClippedDouble` case:
-
+```
+<insert code here>
+```
 
 ## Units with Ratios
+
+A Unit can be used with a Ratio if it is **ratio compatible**.
+
+A Unit is **ratio-compatible** if it is "mostly closed" under multiplication and division with `intmax_t` (the underlying type of ratio numerators and denominators in `std::ratio`).
+
+In this case "mostly closed" means "the resultant type of the operation is convertible or constructible to the original type". It's fine, for instance, if some `IntegerLike / intmax_t` results in a `double`, as long as `IntegerLike` can be constructed or converted from `double`.
+
+The result of this is that a **ratio-compatible** unit follows the expected semantic for ratios - we should be allowed to assign from units with same UIDs but different ratios (provided underlying assignment is defined), and the expected behavior is that we resolve the ratio and recompute the underlying value. So, assigning a `Kilometer` to `Meter` results in a `Meter` with 1000 times the quantity. "Ratio-compatible" is a definition that ensures this process is well-defined.
+
+Ratio compatibility can be checked using `IsRatioCompatible`:
+
+```
+static_assert(( IsRatioCompatible<double> ));
+static_assert(( !IsRatioCompatible<ClippedDouble> ));
+```
+
+The easiest way to define a ratio on a unit is to define an atomic unit first, then use the helper `UnitMultRatio`.
+
+```
+using Meter = dAtomic<"meter">;
+using Kilometer = UnitMultRatio<Meter, std::ratio<1000>>;
+```
+
+The accessor `GetRealValue()` allows you to get the value of the unit in the underlying type after the ratio has been resolved. So, `Kilometer{1}.GetRealValue()` would be a `double` with value `1000`.
+```
+assert(( Kilometer{1.001}.GetRealValue() == 1001 ));
+```
+
 
 One potentially useful type is `PrimeField<size_t P>`, which defines the set `Z_p` for prime P, the set of positive integers modulo prime P. This is a set where addition, multiplication, 
 
