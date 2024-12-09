@@ -186,6 +186,11 @@ using Meter_per_Second = MakeUnitIdentifier<UnitBase<"meter", std::ratio<1>>, Un
 
 // More intuitive
 using Meter_per_Second = DivideType<Meter, Second>;
+
+// Combining Multiply and Divide
+using Meter_per_Second_2 = DivideType<Meter_per_Second, Second>;
+using Kilogram = TypeAtomic<double, "kg">;
+using Newton = MultiplyType<Kilogram, Meter_per_Second_2>;
 ```
 
 However, `AddType` and `SubtractType` are also helpful for inspecting the result of operations that might seem semantically ambiguous - for instance, if `Kilometer{1} + Meter{1}` renders `Kilometer{1.001}` or `Meter{1001}`. Another such example is for resolving the common type of `double` + `int`. (These are, of course, totally deterministic and unambiguous in practice, but the resolution heuristic may not be obvious at first glance.)
@@ -199,8 +204,24 @@ using iMeter = TypeAtomic<int, "meter">;
 static_assert(( std::is_same_v<AddType<Meter, iMeter>, Meter> ));
 ```
 
-They may also be helpful as static assertions on dimension checks, especially when using `auto`, or when working with user-defined types.
+For Vectors and Matrices, these utilities may also be helpful as static assertions on dimension checks, especially when using `auto` or when working with user-defined types.
 
+```
+auto m1 = Get_3x4_Matrix();
+auto m2 = Get_4x1_Matrix();
+atatic_assert(( CanMultiply<decltype(m1), decltype(m2)> ));
+
+```
+
+There's also `ExpType` and `InvertType` which give the types for integer exponents and reciprocals, respectively. These are particularly useful for getting the unit of a determinant (which is the underlying unit to the power of N), or the unit of the matrix inverse (which is the reciprocal of the underlying unit).
+```
+Matrix4<Meter> myMat = Matrix4<Meter>::Identity();
+auto d = Det(myMat);
+static_assert(( std::is_same_v<decltype(d), ExpType<4, Meter>> ));
+
+auto d1 = Inv(mymat);
+static_assert(( std::is_same_v<decltype(d1), InvertType<Meter>> ));
+```
 
 
 # Unit
