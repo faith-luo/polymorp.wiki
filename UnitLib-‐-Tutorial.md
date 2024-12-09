@@ -353,40 +353,16 @@ double clip(double val)
 
 // Clips values to [Bounds::lowerBound, Bounds::upperBound]
 template <ClipBounds Bounds>
-class ClipDouble
+class ClippedDouble
 {
 public:
-    ClipDouble() : value{0} {};
-    ClipDouble(double val) : value(clip<Bounds>(val)) {};
+    ClippedDouble() : value{0} {};
+    ClippedDouble(double val) : value(clip<Bounds>(val)) {};
 
-    inline ClipDouble<Bounds> &operator=(double other)
+    inline ClippedDouble<Bounds> &operator=(double other)
     {
         value = clip<Bounds>(other);
         return *this;
-    }
-
-    inline ClipDouble<Bounds> operator+(const ClipDouble<Bounds> &other) const
-    {
-        return ClipDouble(value + other.value);
-    }
-
-    template <typename Other>
-        requires std::is_convertible_v<double, Other>
-    inline ClipDouble<Bounds> operator+(Other other) const
-    {
-        return ClipDouble(value + static_cast<double>(other));
-    }
-
-    inline ClipDouble<Bounds> operator-(const ClipDouble<Bounds> &other) const
-    {
-        return ClipDouble(value - other.value);
-    }
-
-    template <typename Other>
-        requires std::is_convertible_v<double, Other>
-    inline ClipDouble<Bounds> operator-(Other other) const
-    {
-        return ClipDouble(value - static_cast<double>(other));
     }
 
     inline operator double() const
