@@ -167,7 +167,22 @@ The following arithmetic type utilities exist. They are part of the base functio
 * `CanAdd<A, B>` / `AddType<A, B>`
 * `CanSubtract<A, B>` / `SubtractType<A, B>`
 
-As the names suggest, `CanMultiply<typename A, typename B>` checks whether `A` and `B` can be multiplied, and is paired with `MultiplyType<A, B>` which is the resultant type of the multiplication. These are slightly 
+As the names suggest, `CanMultiply<typename A, typename B>` checks whether `A` and `B` can be multiplied, and is paired with `MultiplyType<A, B>` which is the resultant type of the multiplication. `CanMultiply` uses `MultiplyType` under the hood, so it provides the guarantee that `MultiplyType<A, B>` can be used safely. This is what makes it somewhat more powerful and useful than simply directly checking for this with a concept.
+
+For instance, suppose we want to implement some kind of componentwise matrix multiplication; a feature that is not offered by default.
+```
+template <typename A, typename B>
+  requires requires (A a, B b) {
+    {a * b}; // enforces that a + b results in a value but doesn't specify the type of the result
+  }
+auto DoThing(Matrix2<A>, Matrix2<B>) { ... };
+
+template <typename A, typename B>
+  requires CanMultiply<A, B>
+auto DoThing(Matrix2<A>, Matrix2<B>) { ... }; // MultiplyType<A, B> can be used safely
+```
+
+The same is of course true for the other operations `Divide`, `Add`, and `Subtract`.
 
 Out of these, `MultiplyType` and `DivideType` will probably be the most widely used. These are particularly useful when defining units using arithmetic, instead of having to do so directly.
 
@@ -182,12 +197,15 @@ using Meter_per_Second = MakeUnitIdentifier<UnitBase<"meter", std::ratio<1>>, Un
 using Meter_per_Second = DivideType<Meter, Second>;
 
 // Combining Multiply and Divide
+static_assert(( CanDivide<Meter_per_Second, Second> ));
 using Meter_per_Second_2 = DivideType<Meter_per_Second, Second>;
 using Kilogram = TypeAtomic<double, "kg">;
 using Newton = MultiplyType<Kilogram, Meter_per_Second_2>;
 ```
 
-However, `AddType` and `SubtractType` are also helpful for inspecting the result of operations that might seem semantically ambiguous - for instance, if `Kilometer{1} + Meter{1}` renders `Kilometer{1.001}` or `Meter{1001}`. Another such example is for resolving the common type of `double` + `int`. (These are, of course, totally deterministic and unambiguous in practice, but the resolution heuristic may not be obvious at first glance.)
+Note the use of `static_assert(( CanDivide<Meter_per_Second, Second> ))` - this is a good usecase for these arithmetic type helpers, as there are certain situations when dealing with complex types where the type wants to be known (as opposed to `auto`) but is not easily expressible. Pairing `CanDivide` with `DivideType` provides a good solution.
+
+`AddType` and `SubtractType` are also helpful for inspecting the result of operations that might seem semantically ambiguous - for instance, if `Kilometer{1} + Meter{1}` renders `Kilometer{1.001}` or `Meter{1001}`. Another such example is for resolving the common type of `double` + `int`. (These are, of course, totally deterministic and unambiguous in practice, but the resolution heuristic may not be obvious at first glance.)
 
 ```
 using Meter = TypeAtomic<double, "meter">;
@@ -204,6 +222,8 @@ For Vectors and Matrices, these utilities may also be helpful as static assertio
 auto m1 = Get_3x4_Matrix();
 auto m2 = Get_4x1_Matrix();
 atatic_assert(( CanMultiply<decltype(m1), decltype(m2)> ));
+auto m3 = m1 * m2;
+atatic_assert(( std::is_same_v<decltype(m3), MultiplyType<decltype(m1), decltype(m2)>> ));
 
 ```
 
@@ -216,7 +236,6 @@ static_assert(( std::is_same_v<decltype(d), ExpType<4, Meter>> ));
 auto d1 = Inv(mymat);
 static_assert(( std::is_same_v<decltype(d1), InvertType<Meter>> ));
 ```
-
 
 # Unit
 
