@@ -822,8 +822,8 @@ Similar to Vectors, a Matrix can be constructed by any list of types that its un
 Constructors are offered in two forms: one, as a two-dimensional initializer list of initializer lists; two, as a one-dimensional initializer list.
 
 ```
- Matrix2<double> m{{1, 2}, {3, 4}};
- Matrix2<double> m2{1, 2, 3, 4};
+Matrix2<double> m{{1, 2}, {3, 4}};
+Matrix2<double> m2{1, 2, 3, 4};
 ```
 
 The default constructor just uses the underlying type:
@@ -859,7 +859,49 @@ std::cout << m1.Get(0, 0) // 2.0
 
 ## Componentwise Addition/Subtraction
 
+Matrices can be added and subtracted componentwise, provided the underlying types support it.
+```
+Matrix2<double> m1{1.5, 2.5, 3.5, 4.5};
+Matrix2<int> m2{1, 1, 1, 1};
+
+assert(( m1 + m2 == Matrix2<double>{2.5, 3.5, 4.5. 6.5} ));
+assert(( m1 - m2 == Matrix2<double>{0.5, 1.5, 2.5. 3.5} ));
+```
+
 ## Scalar Multiplication and Division
+
+Matrices can be left and right-multiplied with scalars, and right-divided with scalars, provided the underlying types support it.
+```
+using Meter = TypeAtomic<double, "meter">;
+using Meter_2 = UnitExpI<Meter, 2>;
+Matrix2<Meter> m1{1.0, 2.0, 3.0. 4.0};
+// left and right-multiply
+assert(( m1 * Meter{1} == Matrix2<Meter_2>{1.0, 2.0, 3.0, 4.0} ));
+assert(( Meter{1} * m1 == Matrix2<Meter_2>{1.0, 2.0, 3.0, 4.0} ));
+// right-divide
+assert(( m1 / Meter{1} == Matrix2<double>{1.0, 2.0, 3.0, 4.0} ));
+```
+
+## Zero and Identity
+
+Assuming that zero is well-defined for the underlying type (i.e. it is zero-constructible), you can check if a matrix is all-zeroes by using `.IsZero()`.
+
+```
+using Meter = TypeAtomic<double, "meter">;
+Matrix2<Meter> m1{0, 0, 0, 0};
+assert(( m1.IsZero() ));
+```
+
+You can also get the zero matrix of a particular type and dimension with the static function `::IsZero()`.
+```
+assert(( Matrix2<double>::Zero() == Matrix2<double>{0, 0, 0, 0} ));
+assert(( Matrix2<Meter>::Zero() == Matrix2<Meter>{0, 0, 0, 0} ));
+```
+Similarly, for square matrices only, you can get the identity matrix for a particular size NxN and Type using `::Identity()`.
+```
+assert(( Matrix2<double>::Identity() == Matrix2<double>{1, 0, 0, 1} ));
+assert(( Matrix2<Meter>::Identity() == Matrix2<Meter>{1, 0, 0, 1} ));
+```
 
 ## Matrix Multiplication
 
