@@ -604,9 +604,49 @@ assert(( unit_abs(-2.0) == 2.0 ));
 
 ## Defining Vectors
 
-## Ve
+A `Vector` has a length `N` and an underlying `Type`.
+
+```
+using Vec2f = Vector2<2, float>;
+```
+
+Built-in type traits allow both `N` and `Type` to be inspected:
+```
+using Vec_Type = typename Vec2f::type;
+constexpr size_t Vec_n = Vec2f::n;
+```
+
+## Vector Constructors
+
+## Accessors
+
+## Componentwise Arithmetic
+
+## Scalar Arithmetic
+
+## Cross Product, Dot Product, Norm
+
+## `VectorMath.h`
 
 # Matrix
+
+## Matrix Constructors
+
+## Accessors
+
+## Componentwise Addition/Subtraction
+
+## Scalar Multiplication
+
+## Matrix Multiplication
+
+## Matrix Determinant
+
+## Matrix Inverse
+
+# Example - Clipped Worldspace
+
+# Example - Scenegraph Resolution
 
 # Appendix
 
