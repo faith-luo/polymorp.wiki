@@ -310,7 +310,22 @@ auto x = WeirdMeter{1} - WeirdMeter{2}; // compilation error, - is not defined
 ```
 UnitLib still treats these as "meters". It is uninterested in the semantics of what happens in the underlying type. All it cares about is: Units (or UIDs, specifically) stay the same when added or subtracted, and change when multiplied or divided.
 
+One real use-case for it is the `ClippedDouble` type, which represents a "wraparound" double that is clipped to a particular lower bound and upper bound, and which starts from the lower bound when the upper bound is exceeded. For instance, `ClippedDouble` with a lower bound of 0 and an upper bound of 90 should turn into 1 if 91 is assigned to it. This is especially in games that have world-wrapping.
 
+A `ClippedDouble` should be addable and subtractable, but multiplication and division are not really well-defined. They are well-defined on the underlying type - i.e. a `ClippedDouble` and `double` should be multipliable, but there is not really meaningful semantics to multiplying `ClippedDouble` by `ClippedDouble`. However, it also very much can represent a physical quantity with a particular unit. Clipped screen space, for instance, is certainly not object space.
+
+In this use-case, the pattern is as follows:
+* Define a unit with `double` as the underlying type and a particular UID. For example, `Meter = TypeAtomic<double, "meter">`.
+* Define a unit with `ClippedDouble` as the underlying type and the same UID. For example, `ClippedMeter = TypeAtomic<ClippedDouble, "meter">`.
+* Define `ClippedDouble::operator=(double)`. No other overloads are necessary (even addition and subtraction)
+* Do arithmetic, conversions with other units, and multiplication/division on the `double` Meter.
+* Assign from `Meter` to `ClippedMeter` to obtain clipped quantities.
+
+In this case, even though `ClippedDouble` would appear to be a degenerate type with a single operation, `UnitLib` still helps to catch compilation errors from unit mismatch by, for instance ensuring that the assignment happens only from `Meter` doubles and not `Second` doubles.
+
+Therefore, it is essential that `UnitLib` supports unit annotation on _any_ type, whether it is builtin or user-defined, and regardless of the operations it supports. We do not want to coerce or require a full set of arithmetic operations on an annotated type.
+
+Here is a code example for the `ClippedDouble` case:
 
 
 ## Units with Ratios
