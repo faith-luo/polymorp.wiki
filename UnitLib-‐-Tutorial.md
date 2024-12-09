@@ -903,6 +903,16 @@ assert(( Matrix2<double>::Identity() == Matrix2<double>{1, 0, 0, 1} ));
 assert(( Matrix2<Meter>::Identity() == Matrix2<Meter>{1, 0, 0, 1} ));
 ```
 
+## Matrix-Vector Multiplication
+Matrices and vectors can be multiplied provided their dimensions and types are compatible. Note that only right-multiplication is possible; `MatrixN` * `VectorN` is defined but not `VectorN` * `MatrixN`, in accordance with typical mathematical semantics.
+```
+using Meter = TypeAtomic<double, "meter">;
+
+Matrix2<double> m{1, 2, 3, 4};
+assert(( m * Vector2<double>{1, 0} == Vector2<double>{1, 3} ));
+assert(( m * Vector2<Meter>{1, 0} == Vector2<Meter>{1, 3} ));
+```
+
 ## Matrix Multiplication
 
 Matrices can be multiplied provided their dimensions and types are compatible.
@@ -966,7 +976,7 @@ assert((Inv(Matrix<3, 3, Meter>{{1, 0, 0}, {0, 1, 0}, {0, 0, 1}}) == Matrix<3, 3
 
 ## Transformation Matrices
 
-Note the following functions:
+2D Rotation matrices are computed as dimensionless `Matrix2<double>` using `Get2DRotationMatrix()`:
 ```
 Matrix2<double> Get2DRotationMatrix(double theta)
 {
@@ -974,19 +984,25 @@ Matrix2<double> Get2DRotationMatrix(double theta)
         {std::cos(theta), std::sin(theta)},
         {-std::sin(theta), std::cos(theta)}};
 }
-
-template <typename T>
-    requires requires {
-        T{0};
-        T{1};
-    }
-Matrix2<T> Get2DScaleMatrix(T scaleX = T{1}, T scaleY = T{1})
-{
-    return Matrix2<T>{
-        {scaleX, T{0}},
-        {T{0}, scaleY}};
-}
 ```
+
+2D Scale matrices are computed as `Matrix2<Type>` _with dimension_ using `Get2DScaleMatrix<Type>()`:
+
+```
+// unitless example
+Matrix2<double> scaleUp = Get2DScaleMatrix<double>(3, 3);
+
+// with units projection example
+using Worldspace = TypeAtomic<double, "worldspace">;
+using Objectspace = TypeAtomic<double, "objectspace">;
+using World_per_Object = DivideType<Worldspace, Objectspace>;
+
+auto projection = Get2DScaleMatrix<World_per_Object>({1}, {1});
+Vector2<Objectspace> ov{1, 1};
+Vector2<Worldspace> = projection * ov;
+```
+
+3D transformation matrices, or 4D and homogenous coordinate matrices, have not been implemented yet, but would not be difficult by following a simliar pattern.
 
 # Example - Clipped Worldspace
 
