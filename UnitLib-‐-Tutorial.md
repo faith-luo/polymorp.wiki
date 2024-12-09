@@ -158,22 +158,16 @@ These are all the basics! More in-depth guides can be found below.
 
 # Type Utilities
 
-The following type utilities exist. They are part of the base functionality of the library and are accessible via any header.
+This section covers a handful of type utilities that are offered by UnitLib. Feel free to skip this section or return to it; it is placed here because some of these are useful or illustrative for explaining other sections.
 
-```
-CanMultiply
-MultiplyType
+The following arithmetic type utilities exist. They are part of the base functionality of the library and are accessible via any header.
 
+* `CanMultiply<A, B>` / `MultiplyType<A, B>`
+* `CanDivide<A, B>` / `DivideType<A, B>`
+* `CanAdd<A, B>` / `AddType<A, B>`
+* `CanSubtract<A, B>` / `SubtractType<A, B>`
 
-CanDivide
-DivideType
-
-CanAdd
-AddType
-
-CanSubtract
-SubtractType
-```
+As the names suggest, `CanMultiply<typename A, typename B>` checks whether `A` and `B` can be multiplied, and is paired with `MultiplyType<A, B>` which is the resultant type of the multiplication. These are slightly 
 
 Out of these, `MultiplyType` and `DivideType` will probably be the most widely used. These are particularly useful when defining units using arithmetic, instead of having to do so directly.
 
