@@ -806,7 +806,7 @@ assert((Norm_d(Vector2<double>{3, 4}) == 5));
 
 ## Componentwise Addition/Subtraction
 
-## Scalar Multiplication
+## Scalar Multiplication and Division
 
 ## Matrix Multiplication
 
