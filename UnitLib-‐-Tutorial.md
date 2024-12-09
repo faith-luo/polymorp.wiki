@@ -964,6 +964,30 @@ assert((Inv(Matrix<2, 2, double>{{1.5, 2.5}, {3.5, 4.5}}) == Matrix<2, 2, double
 assert((Inv(Matrix<3, 3, Meter>{{1, 0, 0}, {0, 1, 0}, {0, 0, 1}}) == Matrix<3, 3, InverType<Meter>>{{1, 0, 0}, {0, 1, 0}, {0, 0, 1}}));
 ```
 
+## Transformation Matrices
+
+Note the following functions:
+```
+Matrix2<double> Get2DRotationMatrix(double theta)
+{
+    return Matrix2<double>{
+        {std::cos(theta), std::sin(theta)},
+        {-std::sin(theta), std::cos(theta)}};
+}
+
+template <typename T>
+    requires requires {
+        T{0};
+        T{1};
+    }
+Matrix2<T> Get2DScaleMatrix(T scaleX = T{1}, T scaleY = T{1})
+{
+    return Matrix2<T>{
+        {scaleX, T{0}},
+        {T{0}, scaleY}};
+}
+```
+
 # Example - Clipped Worldspace
 
 # Example - Scenegraph Resolution
