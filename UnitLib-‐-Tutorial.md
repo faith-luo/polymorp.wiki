@@ -533,6 +533,24 @@ In general, these are rightside and leftside addition and subtraction, assignmen
 
 ## `UnitMath.h`
 
+`UnitMath.h` contains a small number of general-purpose math functions, mostly wrapping `std` math functions, that can be applied universally to units or plaintypes.
+
+For instance, `unit_sqrt(T val)` can take types `T` that are either plaintypes or units ratios that have rational square roots.
+```
+unit_sqrt(double)    -> double
+unit_sqrt(Meter)     -> Meter^1/2
+unit_sqrt(Meter^2)   -> Meter
+unit_sqrt(Kilometer) -> compilation error: ratio 1000/1 does not have a rational root
+```
+
+Similar to the arithmetic helpers such as `CanMultiply`/`MultiplyType`, many of our math functions provide helpers for verifying and inspecting the types of these functions at compile-time.
+
+Since type safety is one of our chief concerns, this is in general a common pattern for `UnitLib`: provide a function, provide a concept that verifies the input of the function, and provide a type transformer to inspect the return type of the function.
+
+`unit_ratio_pow`
+
+`unit_abs`
+
 # Vector
 
 ## Defining Vectors
