@@ -338,7 +338,17 @@ A code sample illustrating its use-case is given below:
 ```
 using Worldspace = TypeAtomic<double, "worldspace">;
 using Objectspace = TypeAtomic<double, "objectspace">;
-TODO: <code>
+
+using ClippedWorld = TypeAtomic<ClippedDouble, "worldspace">;
+using World_per_Object = DivideType<Worldspace, Objectspace>;
+
+World_per_Object projection{1};
+
+Objectspace point{1.5};
+// compilation error
+ClippedWorld ws = point;
+// OK
+ClippedWorld ws = projection * point;
 ```
 
 ## Units with Ratios
