@@ -941,6 +941,29 @@ assert((Det(mat2) == UnitExpI<Meter, 3>{39}));
 
 ## Matrix Inverse
 
+For a square NxN matrix, the matrix inverse is well-defined if the underlying `Type` satisfies:
+* The determinant is well-defined
+* The type is invertible, i.e. `DivideType<Type, DivideType<Type, Type>>` is well-defined.
+* The type of the determinant `ExpType<N, 0>` is zero-constructible
+
+The determinant must be well-defined because the matrix inverse is computed using the cofactor method, which uses the reciprocal of the determinant. The determinant type must be zero-constructible, since a determinant of 0 means that an inverse does not exist. (We return a zero matrix in these cases.)
+
+The type must be invertible, since the unit of the matrix inverse is a matrix with the inverse type, namely the type of the reciprocal. So, the inverse of a `Matrix2<Meter>` is `Matrix2<Meter^-1>`. 
+
+Again, using physical reasoning, this makes sense since a matrix multiplied by its inverse should result in a dimensionless identity matrix.
+
+The inverted type can be access via `InvertType<Type>`. So, the inverse of a `Matrix2<Meter>` is `Matrix2<InvertType<Meter>>`. 
+
+The inverse is calculated with the function `Inv`:
+```
+// noninvertible matrix
+assert((Inv(Matrix<3, 3, double>{{1, 0, 0}, {0, 1, 0}, {0, 0, 0}}) == Matrix<3, 3, double>::Zero()));
+// invertible matrix
+assert((Inv(Matrix<2, 2, double>{{1.5, 2.5}, {3.5, 4.5}}) == Matrix<2, 2, double>{{-2.25, 1.25}, {1.75, -0.75}}));
+// matrix with units
+assert((Inv(Matrix<3, 3, Meter>{{1, 0, 0}, {0, 1, 0}, {0, 0, 1}}) == Matrix<3, 3, InverType<Meter>>{{1, 0, 0}, {0, 1, 0}, {0, 0, 1}}));
+```
+
 # Example - Clipped Worldspace
 
 # Example - Scenegraph Resolution
