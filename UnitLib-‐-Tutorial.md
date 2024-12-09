@@ -375,9 +375,54 @@ A simple example of a nontrivial and useful ratio-compatible type that is differ
 
 ## Units with Exponents
 
-## Units with Rational Exponents
+It is, obviously, possible to define exponentiated units such as `meter^2` directly by using helpers such as `MultiplyType` or by directly defining the exponents in the Unit Leafs. However, UnitLib offers other helpers for such calculations.
 
+Units can be taken to any rational exponent `n/d`. When a unit is exponentiated, all of its unit leaves are exponentiated.
 
+The ratio of the resultant exponentiated unit is the original ratio exponentiated by `n/d`. So, if `km` has ratio `std::<1'000>`, then `km^2` has ratio `std::<1'000'000>`.
+
+Trying to exponentiate a unit that does not have a rational root will result in a compile-time error. It is not possible, for instance, to define `km^1/2`, because the resulting ratio `1000^1/2` is irrational. However, `meter^1/2` is totally fine. If the siutation truly calls for operating on such units, such as taking the square root of a `km` measurement, the unit should converted to the non-ratio version (i.e. the ratio = 1/1 version) via `GetRealValue()` first.
+
+To check whether or not it is possible to raise a unit to a particular exponent, you can use `UnitExpableRatio<Unit, Ratio>`.
+
+To raise a unit to an exponent, use `UnitExp<Unit, Ratio>`, or the shorthand `UnitExpI<Unit, intmax_t>` for integer exponents only.
+```
+using Meter = TypeAtomic<double, "meter">;
+using Kilometer = UnitMultRatio<Meter, std::ratio<1000>>;
+
+static_assert(UnitExpableRatio<Kilometer, std::ratio<2>>);
+// ok
+using Kilometer_2 = UnitExp<Kilometer, std::ratio<2>>; 
+using Kilometer_2 = UnitExpI<Kilometer, 2>; // also works
+
+static_assert(!UnitExpableRatio<Kilometer, std::ratio<1, 2>);
+static_assert(UnitExpableRatio<Meter, std::ratio<1, 2>);
+
+// compilation error
+using Kilometer_1_2 = UnitExp<Kilometer, std::ratio<1, 2>>; 
+// ok
+using Meter_1_2 = UnitExp<Kilometer, std::ratio<1, 2>>; 
+```
+
+Note that `UnitExp/I` only checks if this resulting exponent is semantically valid, not if there is actually a way to generate this unit through arithmetic. For instance, on a type that only supports addition and not multiplication (such as the `ClippedMeter` type from previous examples), there might not be any way to actually generate a type of `ClippedMeter^2` from `ClippedMeter * ClippedMeter`.
+
+In situations like these, the purpose of the exponentiated unit is, again, a form of metadata annotation. In particular, it ensures that `ClippedMeter^2` is only assignable from `Meter^2` and not `Meter`, and also that `Meter^2` can be generated from `Meter * Meter`. This might be useful for, for instance, clipping acceleration to a maximum value. This example is shown below:
+
+```
+using Meter = TypeAtomic<double, "meter">;
+using Meter_2 = UnitExpI<Meter, 2>;
+
+using ClippedMeter = TypeAtomic<ClippedDouble, "meter">;
+using ClippedMeter_2 = UnitExpI<ClippedMeter, 2>;
+
+Meter m0{1.2};
+// compilation error
+ClippedMeter_2 cm = m0; 
+// ok
+ClippedMeter_2 cm = m0 * m0;
+```
+
+## Units and Plaintypes
 
 ## `UnitMath.h`
 
