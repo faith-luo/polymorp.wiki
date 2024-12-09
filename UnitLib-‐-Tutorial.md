@@ -296,6 +296,12 @@ using Meter_per_Second = Unit<double, MakeUnitIdentifier<UnitBase<"meter", std::
 using Meter_per_Second = DivideType<Meter, Second>;
 ```
 
+The underlying value of a unit is accessed with `GetValue()`.
+
+```
+assert(( Meter{1.5}.GetValue() == 1.5 ));
+```
+
 
 ## Using User-Defined Types
 Units only ever use underlying semantics. This is why we call `UnitLib` a "compile-time metadata system". Therefore, any type can be used as a unit, even regardless of the operations it supports (thanks to C++ concepts). Only the subset of the Unit operations that the underlying type supports are exposed by the resulting type. (The Unit operations are primarily arithmetic operations like `+`, `-`, `*`, `/`; subscript and binary operations are not a concern.)
@@ -355,13 +361,17 @@ using Meter = dAtomic<"meter">;
 using Kilometer = UnitMultRatio<Meter, std::ratio<1000>>;
 ```
 
-The accessor `GetRealValue()` allows you to get the value of the unit in the underlying type after the ratio has been resolved. So, `Kilometer{1}.GetRealValue()` would be a `double` with value `1000`.
+The accessor `GetRealValue()` allows you to get the value of the unit in the underlying type after the ratio has been resolved. So, `Kilometer{1}.GetRealValue()` would be a `double` with value `1000`. Using `GetValue()` on units with ratios gives the value pre-ratio-multiplication.
 ```
 assert(( Kilometer{1.001}.GetRealValue() == 1001 ));
+assert(( Kilometer{1.001}.GetValue() == 1.001 ));
 ```
 
+A simple example of a nontrivial and useful ratio-compatible type that is different from builtin types is `PrimeField<size_t P>`, which defines the set `Z_p` for prime P, the set of positive integers modulo prime P. In a prime field, multiplication and division by arbitrary integers is well-defined, along with addition and multiplication. Sample code for defining ratios on `PrimeField` is given below:
 
-One potentially useful type is `PrimeField<size_t P>`, which defines the set `Z_p` for prime P, the set of positive integers modulo prime P. This is a set where addition, multiplication, 
+```
+<code example here>
+```
 
 ## Units with Exponents
 
