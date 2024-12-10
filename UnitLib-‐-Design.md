@@ -103,6 +103,10 @@ inline Unit<MultiplyType<LHS, RHS_Type>, RHS_UID, RHS_Ratio> operator*(const LHS
 ## Natural integration between units and plain types
 ## Backwards compatibility
 
+Code written with Units should be easily convertible to code without Units, especially given the limited support for C++20 on certain platforms. Functional UnitLib code should be runnable on older compilers with no more than a `using Unit<T> = T`, i.e. for `Meter = TypeAtomic<double>` we should be able to write `using Meter = double` and the code will simply run as expected.
+
+Notably, this is, in a way, an expression of the culmination of UnitLib's other design principles, including not over-specializing types and using underlying operations. Specifically, Units should be thought of as **purely a means of compile-time type annotation**. Units should NOT add any additional runtime functionality to codee. It should be possible to strip them out of the code **as if they never existed**, and the code should run nearly identically (or completely identically if possible).
+
 # Secondary goals
 ## Header-only
 ## Separability
