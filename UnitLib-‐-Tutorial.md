@@ -1222,15 +1222,46 @@ struct GameObject
   // Convert a length from local units to global units
   Worldspace GetLength(Coord& len);
 
+  // apply a transform from this object's childspace to a position in this object's coordinate space
+  inline Vector2<Coord>> ApplyTransform(const Vector2<ObjCoords<Depth + 1>> &vec)
+  {
+        Vector2<Coord> scaled = Get2DScaleMatrix<Objectspace>(scale.x(), 0, 0, scale.y()) * vec;
+        scaled += this->pos;
+        return scaled;
+  };
+
+  Vector2<Objectspace> scale;
   Vector2<Coord> pos;
   Coord radius;
-  GameObject<Depth-1> * parent = nullptr;
+  GameObject<Depth-1>* parent = nullptr;
 };
 ```
 
-All that remains is to actually implement the function `GetWorldspace()`.
+All that remains is to actually implement the function `GetWorldspace()`. We can accomplish this recursively:
+```
+// within struct GameObject...
 
+Vector2<Worldspace> GetWorldspace()
+{
+  return _GetWorldpos<Depth>(this, this->pos);
+}
 
+template <size_t PDepth>
+  requires(PDepth >= 0)
+inline auto _GetWorldspace(GameObject<PDepth> *go, Vector2<ObjCoord<PDepth>> &ppos)
+{
+  if constexpr (PDepth == 0)
+    { return ppos; }
+  else
+  {
+    GameObject<PDepth - 1> *parent = go->parent;
+    Vector2<ObjCoord<PDepth - 1>> res = parent->ApplyTransform(ppos);
+    return _GetWorldspace<PDepth - 1>(parent, res);
+  }
+}
+```
+
+Now, with the magic of the type utils provided by `UnitLib`, the `GetWorldspace()` function can be called polymorphically on GameObjects or different depth, while maintaining type safety.
 
 # Appendix
 
