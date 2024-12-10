@@ -125,5 +125,17 @@ In the future, as C++20 modules gain compiler support, we can also port to using
 
 ## Separability
 
+* `Unit.h` should be useable without `Vector.h` and `Matrix.h`.
+* `Vector.h` should be useable without `Unit.h` and `Matrix.h`.
+* `Matrix.h` should be useable without `Unit.h` (but not `Matrix.h`).
+* In situations where joint features are truly needed (such as defining the vector Norm), a joint header (such as `VectorMath.h`) should be created
+
+This principle is inline with our usual design philosophy and goals of being as unprescriptive as possible on underlying types. In particular, the shape and functionality of `Vector` and `Matrix` know nothing about `Unit`s. In a sense, the way in which `Vector`/`Matrix` differ from more traditional libraries such as `glm` is less so in functionality, and more so in flexibility and generality. It is not that `Vector`/`Matrix` directly integrate with `Unit`; rather, `Vector` and `Matrix` and their corresponding operations are defined carefully with type helpers in such a way that they are able to make use of the built-in semantics of `Unit`. For instance, the determinant of `Matrix3<Meter>` is indeed `Meter^3`, but this is not defined via the Unit library itself, but rather via recursive `decltype`.
+
+Separability allows for users to easily delete parts of the library that they are not using. In practice, the library is small enough that this might be an uncommon scenario. However, separability as an objective enforces a particular kind of coding style and helps to streamline the implementation of our other design principles, which generally center on this notion of generality.
 
 ## Type annotation of math operations on scalars and vectors/matrices
+
+We also strive to offer type annotation for common math operations on Vectors and Matrices that technically have underlying dimensional effects, but don't tend to be reflected in traditional implementations. For instance, the norm-squared of a vector is the underlying unit squared. The unit of the cross product is also the underlying unit squared. The unit of a determinant is the underlying unit exponentiated by the size of the matrix.
+
+Consciousness of types when using these sorts of operations is probably uncommon; even advanced users of linear algebra probably don't often consider what the unit of the matrix determinant or matrix inverse are. However, we seek to specify them for precision's sake.
