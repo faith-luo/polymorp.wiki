@@ -127,3 +127,8 @@ The entrypoints into the library consist of three headers, like so:
 * 'UnitLib/Matrix.h`
 
 See the [UnitLib - Tutorial](UnitLib---Tutorial) page for more info.
+
+# Future Work
+* `UnitWithPrecision`- a type that tracks precision loss if units are converted between ratios (e.g. 1000x loss when converting from Meter to Kilometer)
+* `MultiVector` - a type that allows for a vector with multiple underlying types but the same annotated Unit UID. This is useful for, for instance, defining clipped vectors where the x-axis and y-axis have different clip bounds.
+* `SoftUnit` - for certain kinds of highly interactive code, it's often beneficial to prototyping to be able to quickly test different values. For instance, one might want to type `acc.x() += 0.1` without worrying too hard about the Units. A `SoftUnit` would allow for this kind of syntax and somewhat relax type strictness, while still maintaining safety in key situations like assignment and comparison.
