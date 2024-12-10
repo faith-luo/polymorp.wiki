@@ -1174,9 +1174,63 @@ void Asteroid::Draw() {
 ```
 That's all it takes! Now, any number of relative positions for the children `Orbiter`s can be defined, and they will all respect the clipping boundaries when converted to worldspace. All the magic is handled by the underlying types - the argument to `DrawCircle` will convert the result of `GetWorldpos()` from plain `Worldspace` to `ClippedWorld`, and thus no manual clipping via modulo operations is necessary.
 
-
-
 ## Example - Scenegraph Resolution
+
+Consider a modification of the previous example where we are rendering objects with an entire scenegraph. That is, we can have infinitely nested objects within a tree-like structure, so that the parent node has children, and those children can have children, and so on. Each child node is represented in the coordinate space of its parent, so that a child of depth 2 will requires 2 projections to resolve its worldspace before it can be drawn.
+
+A simple mistake we'd like to avoid is passing the wrong depth of child coordinates into the wrong function. It would be very easy to accidentally pass the coordinates of a child with depth 3 into a function expecting coordinates from a child with depth 2. Traditionally, these would all be represented as `Vector2<float>` or the like and it would be difficult to differentiate.
+
+Fortunately, this problem is easily solved with UnitLib. For our reduced example, suppose that our draw function only takes coordinates in Worldspace. We'd like to implement a draw function for our nested game objects so that they can be looped over in a polymorphic way, like so:
+```
+for (uint i = 0; i < MAX_GAME_OBJECTS; i++)
+{
+  if (gameObjects[i] != nullptr)
+  {
+    gameObjects[i]->Draw();
+  }
+}
+```
+Each `Draw()` call requires a different number of matrix projections depending on the depth of the underlying object.
+
+First, let's define our basic types:
+```
+using Objectspace = TypeAtomic<double, "objectspace">;
+using Worldspace = TypeAtomic<double, "worldspace">;
+```
+Also, let's assume we have access to a `Worldspace` draw function, like:
+
+```
+void DrawCircle(Vector2<Worldspace> pos, Worldspace radius);
+```
+
+Our general model will be that top-level GameObjects have depth 0, and their depth increases by 1 for each layer of parenting. Depth-0 GameObjects are represented in Worldspace, whereas children depth `D` use `Worldspace/Objectspace^D`. Thus, a depth 3 object will requires 3 layers of projection (each Matrix being in units of `Objectspace`), and will resolve to an ultimate position in `Worldspace`.
+
+We can represent our game object like so. For the purpose of our example, suppose that all GameObjects are simply circles drawn to the screen, and that each GameObject can have a scale and position (but not a rotation).
+```
+template <size_t Depth> requires Depth >= 0
+using ObjectCoords = DivideType<Worldspace, ExpType<Depth, Objectspace>>
+
+template <size_t Depth = 0>
+struct GameObject
+{
+  using Coord = ObjectCoords<Depth>;
+  void Draw() {
+    DrawCircle(GetWorldspace(), GetLength(radius)); 
+  }
+  // Get the position of this object, represented in local units, in global units
+  Vector2<Worldspace> GetWorldspace() { /* ... */ }; 
+  // Convert a length from local units to global units
+  Worldspace GetLength(Coord& len);
+
+  Vector2<Coord> pos;
+  Coord radius;
+  GameObject<Depth-1> * parent = nullptr;
+};
+```
+
+All that remains is to actually implement the function `GetWorldspace()`.
+
+
 
 # Appendix
 
