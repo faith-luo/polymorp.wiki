@@ -1008,8 +1008,69 @@ Vector2<Worldspace> = projection * ov;
 
 These examples help to illustrate the use of `UnitLib` in real situations.
 
+These examples will be written with semi-pseudocode (mostly correct syntax but potentially not fully implemented); the full implementation is left to the reader. This is just to illustrate the possible patterns.
+
 ## Example - Clipped Worldspace
 
+In this example, we will explore a variation on the classic objectspace-worldspace-screenspace projection problem.
+
+Suppose you are making a game where entities are on a square grid that loops both horizontally and vertically. That is, if a character or an enemy or an object goes off the right of the screen, they appear on the left, and vice versa, and similarly for the up and down directions.
+
+To begin with, like in most games, we have three basic coordinate systems: objectspace, within the local transform of a particular entity; worldspace, which represents the position of an entity within the game world; and screenspace, which is the position of a particular pixel or drawn element on the screen. We want to be able to catch compilation errors that might arise from, for instance, trying to pass objectspace coordinates into our draw functions that would expect worldspace coordinates instead. To make matters more complicated, Worldspace is clipped and exhibits looping behavior, while objectspace and screenspace is not.
+
+Fortunately, with UnitLib, it is straightforward to handle the complexity of these different projections and assignments while maintaining type safety.
+
+To illustrate this example, we will design an `Asteroid` class that has some potential number of `Orbiters` which are children of it, i.e. have coordinates represented in local objectspace.
+
+First, we define our basic types:
+```
+using Objectspace = TypeAtomic<double, "objectspace">;
+using Worldspace = TypeAtomic<double, "worldspace">;
+using Screenspace = TypeAtomic<double, "screenspace">;
+```
+Using the `ClippedDouble` type (defined in the Appendix), we can define our `ClippedWorld` type, which represents the physical unit of worldspace, but is restricted to the coordinates 0 to 100:
+```
+struct Bounds
+{
+    inline static double upperBound = 0;
+    inline static double lowerBound = 100;
+};
+using Clipped = ClippedDouble<Bounds>;
+using ClippedWorld = TypeAtomic<Clipped, "worldspace">;
+```
+We define the drawing API projecting from Worldspace to Screenspace like so:
+```
+DivideType<Screenspace, Worldspace> screenRatio = 16; // 16 pixels per unit
+Matrix2<DivideType<Screenspace, Worldspace>> projectionMatrix{ screenRatio, 0, 0, screenRatio };
+void DrawCircle(Vector2<ClippedWorld> pos, Worldspace radius)
+{
+  Vector2<Screenspace> screenPos = projectionMatrix * pos;
+  Screenspace radScreen = screenRatio * radius;
+  // draw a circle at screenPos with radius radScreen using an API like OpenGL
+}
+```
+
+We can define our Asteroid like so:
+```
+struct Asteroid {
+  void Draw() {
+    // to implement
+  };
+  Worldspace radius;
+  std::vector<Orbiter> children;
+  Vector2<ClippedWorld> pos;
+};
+```
+We define `Orbiter`, in the units of `Asteroid` like so:
+```
+struct Orbiter {
+  Worldspace radius;
+  Vector2<Objectspace> pos;
+};
+```
+
+
+We want to design 
 
 
 ## Example - Scenegraph Resolution
