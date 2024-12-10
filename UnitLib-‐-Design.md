@@ -15,7 +15,6 @@ The core design pillars are:
 Some secondary design goals and concerns:
 * Header-only
 * Separability
-* Natural integration between empty units and plain types
 * Type annotation of math operations on scalars and vectors/matrices
 
 
@@ -100,7 +99,17 @@ inline Unit<MultiplyType<LHS, RHS_Type>, RHS_UID, RHS_Ratio> operator*(const LHS
 ```
 
 ## Do not over-specialize types
+
+Semantics for Units, Vectors, or Matrices should not enforce a particular set of operations or restrictions on compatible types. They should be as general as possible. It should be allowable to annotate a type that supports only assignment and no arithmetic operations as a Unit, even if it seems degenerate at first. The same should be true for a type that supports only division and nothing else, for instance. This applies to every operation: construction, assignment, equality, arithmetic, etc.
+
+Another, perhaps more explicit, way to phrase this is: an operator on wrapper is defined _if and only if_ the operator on the underlying type(s) is defined. (Perhaps we should rename this principle "operators iff operators.")
+
+One important reason why this is the case is that overspecializing types might severely restrict user flexibility. For instance, it is not actually that difficult to come up with a useful but seemingly degenerate type. Consider the `ClippedDouble` type, which can be assigned from a `Double` and clips the given value to a given lower and upper bound. This type does not necessarily have meaningful semantics for multiplication or division; and is useful even without defining addition and multiplication. However, it is very useful to be able to annotate `ClippedDouble` with types, since a `Meter<ClippedDouble>` and `Second<ClippedDouble>` are meaningfully different notions.
+
 ## Natural integration between units and plain types
+
+Units should interoperate seamlessly with plain types. In particular, empty units should be treated nearly identically to plaintypes, so that users can think of the number `2.0` as syntactically and semantically identical to the expression `EmptyUnit<double>{2.0}`. This means that airthmetic, assignment, equality, etc. between empty units and plaintypes are all supported.
+
 ## Backwards compatibility
 
 Code written with Units should be easily convertible to code without Units, especially given the limited support for C++20 on certain platforms. Functional UnitLib code should be runnable on older compilers with no more than a `using Unit<T> = T`, i.e. for `Meter = TypeAtomic<double>` we should be able to write `using Meter = double` and the code will simply run as expected.
@@ -109,6 +118,12 @@ Notably, this is, in a way, an expression of the culmination of UnitLib's other 
 
 # Secondary goals
 ## Header-only
+
+To avoid complex integration processes, we strive to keep the library header-only and keep the code size small so that it does not incur a major compilation overhead.
+
+In the future, as C++20 modules gain compiler support, we can also port to using modules for even faster compilation.
+
 ## Separability
-## Natural integration between empty units and plain types
+
+
 ## Type annotation of math operations on scalars and vectors/matrices
