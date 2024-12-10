@@ -1018,6 +1018,13 @@ Suppose you are making a game where entities are on a square grid that loops bot
 
 To begin with, like in most games, we have three basic coordinate systems: objectspace, within the local transform of a particular entity; worldspace, which represents the position of an entity within the game world; and screenspace, which is the position of a particular pixel or drawn element on the screen. We want to be able to catch compilation errors that might arise from, for instance, trying to pass objectspace coordinates into our draw functions that would expect worldspace coordinates instead. To make matters more complicated, Worldspace is clipped and exhibits looping behavior, while objectspace and screenspace is not.
 
+Traditionally, this is accomplished with some kind of per-frame modulo, like so:
+```
+x = (x + vx) % max_width;
+y = (x + vy) % max_height;
+```
+However, this is extremely error-prone, and does not really have any real typechecking on, for instance, unit mismatches between `x` and `vx`.
+
 Fortunately, with UnitLib, it is straightforward to handle the complexity of these different projections and assignments while maintaining type safety.
 
 To illustrate this example, we will design an `Asteroid` class that has some potential number of `Orbiters` which are children of it, i.e. have coordinates represented in local objectspace.
@@ -1053,9 +1060,8 @@ void DrawCircle(Vector2<ClippedWorld> pos, Worldspace radius)
 We can define our Asteroid like so:
 ```
 struct Asteroid {
-  void Draw() {
-    // to implement
-  };
+  void Draw(); // to implement
+
   // resolve an objectspace coord to worldspace in the coordinate space of the asteroid
   Vector2<Worldspace> GetWorldpos(Vector2<Objectspace>& cpos)
   {
@@ -1075,7 +1081,19 @@ struct Orbiter {
   Vector2<Objectspace> pos;
 };
 ```
-
+Now, it is straightforward to draw our asteroid with all its orbiters:
+```
+void Asteroid::Draw() {
+  // draw the parent
+  DrawCircle(pos, radius);
+  // draw the children
+  for (const auto& orbit : children)
+  {
+    DrawCircle(GetWorldpos(orbit.pos), orbit.radius);
+  }
+}
+```
+That's all it takes! Now, any number of relative positions for the children `Orbiter`s can be defined, and they will all respect the clipping boundaries when converted to worldspace. All the magic is handled by the underlying types - the argument to `DrawCircle` will convert the result of `GetWorldpos()` from plain `Worldspace` to `ClippedWorld`, and thus no manual clipping via modulo operations is necessary.
 
 
 
