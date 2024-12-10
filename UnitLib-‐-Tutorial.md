@@ -1010,6 +1010,85 @@ These examples help to illustrate the use of `UnitLib` in real situations.
 
 These examples will be written with semi-pseudocode (mostly correct syntax but potentially not fully implemented); the full implementation is left to the reader. This is just to illustrate the possible patterns.
 
+## Example - Velocity and Acceleration
+
+As somewhat of a warmup example, consider this extremely common pattern for animating game objects with basic physics:
+```
+GameObject::Update()
+{
+  vx += ax;
+  vy += ay;
+  x += vx;
+  y += vy;
+}
+```
+This per-frame update code simply applies velocity and acceleration deltas in the simplest way possible.
+
+The problem, here, is that this kind of error will not easily be caught:
+```
+BadUpdate()
+{
+  x += ax; // incorrect right-hand side!
+}
+```
+This kind of error can be somewhat arcane to debug, as the resultant code will compile and may even have somewhat useable behavior, but the resulting physics will not behave exactly as one expects.
+
+The simple solution to solve this is to define any kind of physical unit for distance (the canonical one being `Worldspace`), and to define velocity and acceleration as differentials over time, which could be represented as seconds, but for the purpose of games is represented as a `Frame`.
+
+We can set up our types like so:
+```
+using Worldspace = TypeAtomic<double, "worldspace">;
+using Frame = TypeAtomic<int, "frame">; // double is also OK
+```
+Then, we can define helpers `VelType` and `AccType` as differentials against `Frame`:
+```
+template <typename T>
+using VelType = DivideType<T, Frame>;
+
+template <typename T>
+using AccType = DivideType<DivideType<T, Frame>, Frame>;
+```
+In this case, we are only using Worldspace, but these can be applied general-purpose for systems with multiple units as well, since they only transform the given underlying type.
+
+They can also be made slightly more typesafe by using `CanDivide`:
+```
+template <typename T>
+  requires CanDivide<T, Frame>
+using VelType = DivideType<T, Frame>;
+
+template <typename T>
+  requires CanDivide<T, Frame> && CanDivide<DivideType<T, Frame>, Frame>
+using AccType = DivideType<DivideType<T, Frame>, Frame>;
+```
+
+It's convenient here to also define the literal operator for `Frame`:
+```
+Frame operator"" _frame(unsigned long long val)
+  { return Frame{static_cast<long double>(val)}; }
+```
+
+Now, we can define our game objects like this:
+```
+struct GameObject {
+  void Update();
+  Vector2<Worldspace> pos;
+  Vector2<VelType<Worldspace>> vel;
+  Vector2<AccType<Worldspace>> acc;
+}
+```
+
+And we can make our update loop drastically cleaner like so:
+
+```
+GameObject::Update()
+{
+  vel += acc * 1_frame;
+  pos += vel * 1_frame;
+}
+```
+
+This is not only much cleaner, it is also substantially more type-safe, accomplishing the initial goal.
+
 ## Example - Clipped Worldspace
 
 In this example, we will explore a variation on the classic objectspace-worldspace-screenspace projection problem.
@@ -1095,9 +1174,6 @@ void Asteroid::Draw() {
 ```
 That's all it takes! Now, any number of relative positions for the children `Orbiter`s can be defined, and they will all respect the clipping boundaries when converted to worldspace. All the magic is handled by the underlying types - the argument to `DrawCircle` will convert the result of `GetWorldpos()` from plain `Worldspace` to `ClippedWorld`, and thus no manual clipping via modulo operations is necessary.
 
-
-
-We want to design 
 
 
 ## Example - Scenegraph Resolution
