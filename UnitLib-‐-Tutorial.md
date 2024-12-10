@@ -1056,6 +1056,13 @@ struct Asteroid {
   void Draw() {
     // to implement
   };
+  // resolve an objectspace coord to worldspace in the coordinate space of the asteroid
+  Vector2<Worldspace> GetWorldpos(Vector2<Objectspace>& cpos)
+  {
+    Matrix2<DivideType<Worldspace, Objectspace>> projection{1, 0, 0, 1};
+    return projection * cpos + pos;
+  };
+
   Worldspace radius;
   std::vector<Orbiter> children;
   Vector2<ClippedWorld> pos;
@@ -1068,6 +1075,8 @@ struct Orbiter {
   Vector2<Objectspace> pos;
 };
 ```
+
+
 
 
 We want to design 
