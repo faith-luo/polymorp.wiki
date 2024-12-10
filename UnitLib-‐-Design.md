@@ -8,8 +8,8 @@ As a reminder, the specification of UnitLib is as follows:
 The core design pillars are:
 * No differentiation between user-defined types and builtin types
 * Use underlying semantics for all operations
-* Natural integration between units and plain types (i.e. dimensionless constants)
 * Do not over-specialize types
+* Natural integration between units and plain types (i.e. dimensionless constants)
 * Backwards compatibility: it should be easy to remove UnitLib from a project
 
 Some secondary design goals and concerns:
@@ -42,17 +42,69 @@ Type information only exists at compile-time, and is completely stripped out by 
 
 ## Arbitrary types
 
+Units, Vectors, and Matrices should be definable on any underlying type, not just typical arithmetic types like `int` and `double`, and not restricted even to builtin types alone.
 
+Users should be able to annotate _any_ type with a Unit, including their own defined types. This is essential to the design philosophy of `UnitLib`, as users can leverage the semantics of underlying assignment and arithmetic operations between other types that share the same Units.
 
 ## Arbitrary rectangular shapes
+
+Units and plain types can be defined in Vectors and Matrices of any length and dimension. Vectors and Matrices are not restricted only to sizes 2, 3, and 4.
+
 ## Arbitrary integral ratios
+
+Units support understand and support ratio types such as `Kilometer`, which is a `Meter` with ratio 1000.
 
 # Design pillars
 ## No differentiation between user-defined types and builtin types
+
+All three of UnitLib's core classes, i.e. `Unit`, `Vector`, and `Matrix`, should strive to be maximally general so that they can support _any_ user-defined type, provided it has the necessary underlying semantics (even the bare minimum is OK). Therefore, we should strive to avoid specializations that exist only for builtin types such as using `std::common_type_t<A, B>` to resolve type mismatches. In that example, it would instead be better to resolve the type directly using something like `decltype(declval<A> * declval<B>)`.
+
+In situations where builtin type utilities are necessary or helpful, we should provide fallbacks for user-defined types. The main place this shows up is in equality comparison `==`, where `std::numeric_limits` is used to inspect the value of builtin epsilon.
+
 ## Use underlying semantics for all operations
-## Natural integration between units and plain types
+
+All operations, from construction, to arithmetic, to assignment, etc. - Regardless of the operation, and regardless of the wrapping class (whether it is `Unit`, `Vector`, or `Matrix`), UnitLib operator overloads should always seek to use underlying semantics.
+
+The best way to illustrate an anti-pattern here is to consider an ostensibly commutative operation such as multiplying a Unit by a plaintype. Consider, for instance, `Meter * double` and `double * Meter`. One possible way to implement this is like so:
+```
+// member function inside class Unit
+template <typename T>
+auto operator*(R &rhs) { /* implementation */ };
+
+// non-member "commutativity" operator
+template <typename T, IsUnit MyUnit>
+auto operator*(T lhs, MyUnit rhs)
+{ return rhs.operator*(lhs); }
+```
+
+Although this might be tempting, and at first glance might make semantic sense due to reasoning along the apparent commutativity, this is in truth bad practice because the left-hand multiplication prescribes specifically that `A::operator*(B)` is the underlying overload, as opposed to `operator*(B, A)`. We don't actually know for sure how the compiler selects a function to resolve the expression `a * b`; it's case-by-case and highly variable. Therefore, we should use the underlying semantics for `a * b` instead, rather than prescribing a particular kind of operator overload.
+
+The actual approach we use for this exact situation is more like this:
+```
+template <typename Type, UnitIdentifier UID, IsRatio Ratio, typename RHS>
+    requires((!IsUnitOrContainerLike<RHS>) &&
+             CanMultiply<Type, RHS>)
+inline Unit<MultiplyType<Type, RHS>, UID, Ratio> operator*(const Unit<Type, UID, Ratio> &lhs_unit, const RHS &rhs)
+{
+    return Unit<MultiplyType<Type, RHS>, UID, Ratio>{lhs_unit.GetValue() * rhs};
+}
+
+/** @brief Left-multiply by plain type */
+template <typename LHS, typename RHS_Type, UnitIdentifier RHS_UID, IsRatio RHS_Ratio>
+    requires((!IsUnitOrContainerLike<LHS>) &&
+             CanMultiply<LHS, RHS_Type>)
+inline Unit<MultiplyType<LHS, RHS_Type>, RHS_UID, RHS_Ratio> operator*(const LHS &lhs, const Unit<RHS_Type, RHS_UID, RHS_Ratio> &rhs_unit)
+{
+    return Unit<MultiplyType<LHS, RHS_Type>, RHS_UID, RHS_Ratio>{lhs * rhs_unit.GetValue()};
+}
+```
+
 ## Do not over-specialize types
+## Natural integration between units and plain types
 ## Backwards compatibility
 
 # Secondary goals
+## Header-only
+## Separability
+## Natural integration between empty units and plain types
 ## Type annotation of math operations on scalars and vectors/matrices
